@@ -136,13 +136,6 @@
                     "website": "https://www.ntn-snr.com/es"
                 },
                 {
-                    "id": "solysol",
-                    "name": "SOLYSOL",
-                    "logo": "assets/img/patrocinios/solysol.webp",
-                    "description": "Solysol aporta tecnología de soldadura láser para la fabricación del sistema de escape.",
-                    "website": "https://www.solysol.com.es/"
-                },
-                {
                     "id": "aeronautica-gestion",
                     "name": "AERONÁUTICA GESTIÓN",
                     "logo": "assets/img/patrocinios/aeronautica gestion.webp",
