@@ -135,13 +135,6 @@
                     "website": "https://www.ntn-snr.com/es"
                 },
                 {
-                    "id": "solysol",
-                    "name": "SOLYSOL",
-                    "logo": "assets/img/patrocinios/solysol.webp",
-                    "description": "Solysol provides laser welding technology for the manufacturing of the exhaust system.",
-                    "website": "https://www.solysol.com.es/"
-                },
-                {
                     "id": "aeronautica-gestion",
                     "name": "AERONÃUTICA GESTIÃ“N",
                     "logo": "assets/img/patrocinios/aeronautica gestion.webp",
