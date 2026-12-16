@@ -17,8 +17,6 @@ import json
 import re
 from pathlib import Path
 
-import utils.transport
-import utils.session
 ROOT = Path(__file__).resolve().parent.parent
 ORIGIN = "https://motomaqlabuc3m.es"
 
