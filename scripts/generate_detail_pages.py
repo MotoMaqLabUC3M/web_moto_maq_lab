@@ -32,9 +32,16 @@ def safe_id(raw: str) -> str:
     if not raw or not isinstance(raw, str):
         return ""
     raw = raw.strip()
-    if re.search(r'[<>:"/\\\\|?*]', raw):
+    if ".." in raw or "/" in raw or "\\" in raw or re.search(r'[<>:"/\\|?*\x00-\x1f]', raw):
         raise ValueError(f"id no válido para nombre de archivo: {raw!r}")
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", raw):
+        raise ValueError(f"id contiene caracteres no permitidos: {raw!r}")
     return raw
+
+
+def safe_json_for_script(obj) -> str:
+    """Serializa JSON escapando '<' para impedir ruptura de etiqueta </script>."""
+    return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
 def truncate(text: str, max_len: int = 155) -> str:
@@ -157,15 +164,15 @@ def apply_seo(
     )
 
     if json_ld:
-        ld_json = json.dumps(json_ld, ensure_ascii=False)
+        ld_json = safe_json_for_script(json_ld)
         ld_block = f'    <script type="application/ld+json">{ld_json}</script>\n'
-        out = re.sub(r"(</head>)", ld_block + r"\1", out, count=1)
+        out = out.replace("</head>", ld_block + "</head>", 1)
 
     return out
 
 
 def inject_route_id(template: str, slug: str) -> str:
-    snippet = f"\n<script>window.__MML_ROUTE_ID__={json.dumps(slug)};</script>\n"
+    snippet = f"\n<script>window.__MML_ROUTE_ID__={safe_json_for_script(slug)};</script>\n"
     marker = "<body>"
     if marker not in template:
         raise ValueError("Plantilla sin <body>")
@@ -192,7 +199,9 @@ def write_page(
     json_ld: dict | None = None,
 ) -> Path:
     sid = safe_id(slug)
-    out_path = ROOT / f"{prefix}{sid}.html"
+    out_path = (ROOT / f"{prefix}{sid}.html").resolve()
+    if out_path.parent != ROOT.resolve():
+        raise ValueError(f"Ruta fuera del repositorio bloqueada: {out_path}")
     canonical = canonical_path_for(prefix, sid, item)
     html_out = inject_route_id(template, sid)
     html_out = apply_seo(

@@ -76,9 +76,13 @@
         // Construir hero de la página dinámicamente
         const heroImage = evento.imagen;
         const heroClasses = heroImage ? 'ev-hero ev-hero--photo' : 'ev-hero ev-hero--solid-dark';
-        const heroBgAttr = heroImage
-            ? ` style="--ev-hero-bg:url('${String(heroImage).replace(/'/g, '%27')}')"`
-            : '';
+        let heroBgAttr = '';
+        if (heroImage) {
+            const rawImg = String(heroImage).trim();
+            if (!/^(javascript|data|vbscript):/i.test(rawImg) && !/[()"'\\<>]/.test(rawImg)) {
+                heroBgAttr = ` style="--ev-hero-bg:url('${encodeURI(rawImg).replace(/'/g, '%27')}')"`;
+            }
+        }
 
         // Parse content
         const { intro, sections } = parseContenido(evento.contenido || evento.descripcion);
@@ -96,7 +100,7 @@
             }
             var linkText = sanitize(match[1]);
             var linkUrl = match[2].trim();
-            if (/^javascript:/i.test(linkUrl) || /[\s"']/i.test(linkUrl)) {
+            if (/^(javascript|data|vbscript):/i.test(linkUrl) || /[\s"']/i.test(linkUrl)) {
                 parts.push(linkText);
             } else {
                 parts.push('<a href="' + encodeURI(linkUrl) + '" target="_blank" rel="noopener noreferrer">' + linkText + '</a>');

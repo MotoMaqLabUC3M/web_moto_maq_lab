@@ -13,6 +13,14 @@
             .replace(/'/g, '&#039;');
     }
 
+    function safeHref(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+        if (/^https?:\/\//i.test(trimmed)) return sanitize(trimmed);
+        return '';
+    }
+
     /** Encode path for use inside CSS url('...') (spaces, etc.) */
     function cssUrl(path) {
         if (!path) return '';
@@ -104,7 +112,7 @@
                         <div class="sp-stat-card">
                             <div class="sp-stat-icon"><i data-lucide="${FEATURE_ICONS[i % FEATURE_ICONS.length]}"></i></div>
                             <div class="sp-stat-text">
-                                <span class="sp-stat-label">${f}</span>
+                                <span class="sp-stat-label">${sanitize(f)}</span>
                             </div>
                         </div>
                     `).join('')}
@@ -214,8 +222,9 @@
             console.warn('JSON-LD generation skipped:', e);
         }
 
-        const websiteLink = sponsor.website
-            ? `<a href="${sanitize(sponsor.website)}" target="_blank" rel="noopener noreferrer" class="sp-hero-site-link">${sanitize(sponsorSiteLabel(sponsor.website))} ↗</a>`
+        const safeWebsite = safeHref(sponsor.website);
+        const websiteLink = safeWebsite
+            ? `<a href="${safeWebsite}" target="_blank" rel="noopener noreferrer" class="sp-hero-site-link">${sanitize(sponsorSiteLabel(sponsor.website))} ↗</a>`
             : '';
 
         container.innerHTML = `

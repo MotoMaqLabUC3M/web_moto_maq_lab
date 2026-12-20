@@ -46,8 +46,8 @@
             }
         ],
         "cta": {
-            "label": "CONTACT",
-            "href": "#main-footer"
+            "label": "SPONSOR US",
+            "href": "for-sponsors.html"
         }
     },
     "footer": {
@@ -80,6 +80,10 @@
                 {
                     "label": "Sponsors",
                     "href": "sponsors.html"
+                },
+                {
+                    "label": "Become a Sponsor",
+                    "href": "for-sponsors.html"
                 },
                 {
                     "label": "Contact",

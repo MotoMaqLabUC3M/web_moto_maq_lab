@@ -46,8 +46,8 @@
             }
         ],
         "cta": {
-            "label": "CONTACTO",
-            "href": "#main-footer"
+            "label": "PATROCÍNANOS",
+            "href": "para-patrocinadores.html"
         }
     },
     "footer": {
@@ -80,6 +80,10 @@
                 {
                     "label": "Patrocinadores",
                     "href": "patrocinadores.html"
+                },
+                {
+                    "label": "Patrocínanos",
+                    "href": "para-patrocinadores.html"
                 },
                 {
                     "label": "Contacto",

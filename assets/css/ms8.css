@@ -221,7 +221,11 @@
 .ms8-story-text h2 {
     font-size: clamp(2.5rem, 5vw, 4rem);
     font-family: var(--font-heading);
-    line-height: 1.1;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
     margin-bottom: 1.5rem;
 }
 

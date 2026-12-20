@@ -33,6 +33,7 @@ window.sanitize = function(str) {
         'eventos.html': 'events.html',
         'blog.html': 'blog-en.html',
         'patrocinadores.html': 'sponsors.html',
+        'para-patrocinadores.html': 'for-sponsors.html',
         'patrocinador-UC3M.html': 'sponsor-UC3M.html',
         'patrocinador-addyx.html': 'sponsor-addyx.html',
         'patrocinador-altair.html': 'sponsor-altair.html',
@@ -145,8 +146,12 @@ window.sanitize = function(str) {
         function safeHref(url) {
             if (!url || typeof url !== 'string') return '#';
             var trimmed = url.trim();
-            if (/^(javascript:|data:text\/html)/i.test(trimmed)) return '#';
-            return trimmed;
+            if (trimmed === '#' || trimmed === '') return '#';
+            if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
+            if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(trimmed) || /^[a-zA-Z0-9._/\-?#=&%]+$/.test(trimmed)) {
+                return window.sanitize(trimmed);
+            }
+            return '#';
         }
 
         // Build nav links
@@ -159,7 +164,7 @@ window.sanitize = function(str) {
                     submenuLinks += '<a href="' + safeHref(sub.href) + '">' + window.sanitize(sub.label) + badgeHtml + '</a>';
                 });
                 navLinks += '<div class="nav-dropdown">' +
-                                '<a href="javascript:void(0);" class="nav-dropdown-toggle">' + window.sanitize(item.label) + ' <i data-lucide="chevron-down" class="dropdown-icon"></i></a>' +
+                                '<a href="#" role="button" class="nav-dropdown-toggle">' + window.sanitize(item.label) + ' <i data-lucide="chevron-down" class="dropdown-icon"></i></a>' +
                                 '<div class="nav-dropdown-content">' + submenuLinks + '</div>' +
                             '</div>';
             } else {
@@ -207,8 +212,22 @@ window.sanitize = function(str) {
         function safeHref(url) {
             if (!url || typeof url !== 'string') return '#';
             var trimmed = url.trim();
-            if (/^(javascript:|data:text\/html)/i.test(trimmed)) return '#';
-            return trimmed;
+            if (trimmed === '#' || trimmed === '') return '#';
+            if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
+            if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(trimmed) || /^[a-zA-Z0-9._/\-?#=&%]+$/.test(trimmed)) {
+                return window.sanitize(trimmed);
+            }
+            return '#';
+        }
+
+        function safeIconName(iconValue) {
+            if (!iconValue || typeof iconValue !== 'string') return '';
+            var trimmed = iconValue.trim();
+            if (trimmed.startsWith('<')) {
+                var m = trimmed.match(/data-lucide=["']([a-z0-9-]+)["']/i);
+                return m ? m[1] : '';
+            }
+            return /^[a-z0-9-]+$/i.test(trimmed) ? trimmed : '';
         }
 
         // Explorar links
@@ -221,9 +240,9 @@ window.sanitize = function(str) {
         var contactoHTML = '';
         f.contacto.links.forEach(function (link) {
             var iconHtml = '';
-            if (link.icon) {
-                var trimmedIcon = link.icon.trim();
-                iconHtml = '<span>' + (trimmedIcon.startsWith('<') ? trimmedIcon : '<i data-lucide="' + window.sanitize(trimmedIcon) + '"></i>') + '</span>';
+            var iconName = safeIconName(link.icon);
+            if (iconName) {
+                iconHtml = '<span><i data-lucide="' + window.sanitize(iconName) + '" style="width:18px;height:18px;margin-right:8px;vertical-align:-3px;"></i></span>';
             }
             contactoHTML += '<li><a href="' + safeHref(link.href) + '">' + iconHtml + window.sanitize(link.label) + '</a></li>';
         });

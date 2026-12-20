@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; frame-src 'self' https:; connect-src 'self' https:;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; frame-src 'self' https://maps.google.com https://www.google.com https://translate.google.com; connect-src 'self' https://formspree.io https://www.google-analytics.com https://region1.google-analytics.com https://translate.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io;">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Colabora con MOTO-MAQLAB-UC3M | Patrocinadores e Inversores</title>
     <meta name="description"
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Colabora con MOTO-MAQLAB-UC3M | Patrocinadores">
     <meta property="og:description"
         content="Únete como patrocinador y gana visibilidad en la mayor competición universitaria de ingeniería de Europa. Rangos desde 500€.">
-    <meta property="og:image" content="https://motomaqlabuc3m.es/assets/img/hero/patrocinadores.webp">
+    <meta property="og:image" content="https://motomaqlabuc3m.es/assets/img/hero/para-patrocinadores.webp">
     <meta property="og:url" content="https://motomaqlabuc3m.es/para-patrocinadores.html">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="es_ES">
@@ -28,7 +28,7 @@
     <meta name="twitter:title" content="Colabora con MOTO-MAQLAB-UC3M | Patrocinadores">
     <meta name="twitter:description"
         content="Únete como patrocinador y gana visibilidad en la mayor competición universitaria de ingeniería de Europa.">
-    <meta name="twitter:image" content="https://motomaqlabuc3m.es/assets/img/hero/patrocinadores.webp">
+    <meta name="twitter:image" content="https://motomaqlabuc3m.es/assets/img/hero/para-patrocinadores.webp">
 
     <!-- Datos estructurados Schema.org -->
     <script type="application/ld+json">
@@ -64,6 +64,7 @@
     <link rel="alternate" hreflang="x-default" href="https://motomaqlabuc3m.es/para-patrocinadores.html" />
 
     <link rel="stylesheet" href="assets/css/global.css" />
+    <link rel="stylesheet" href="assets/css/para-patrocinadores.css" />
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MMNY9WVPLY"></script>
@@ -89,17 +90,17 @@
     <link rel="icon" type="image/png" sizes="96x96" href="assets/img/favicon/favicon-96x96.png">
     <link rel="icon" type="image/png" sizes="16x16" href="assets/img/favicon/favicon-16x16.png">
     <link rel="manifest" href="assets/img/favicon/manifest.json">
-    <meta name="msapplication-TileColor" content="#ffffff">
+    <meta name="msapplication-TileColor" content="#0c0c0e">
     <meta name="msapplication-TileImage" content="assets/img/favicon/ms-icon-144x144.png">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0c0c0e">
 </head>
 
-<body>
+<body class="fs-page">
     <header id="main-header"></header>
     <main>
 
         <!-- ===================================================
-             HERO
+             HERO (pantalla completa)
              =================================================== -->
         <section class="fs-hero" aria-labelledby="fs-hero-title">
             <div class="fs-hero__overlay"></div>
@@ -112,286 +113,197 @@
                     <a href="#contacto" class="btn btn--outline">Contactar ahora</a>
                 </div>
             </div>
-            <div class="fs-hero__scroll-hint" aria-hidden="true">
-                <span></span>
+            <div class="scroll-indicator" aria-hidden="true">
+                <span>Scroll</span>
+                <div class="scroll-indicator__line"></div>
             </div>
         </section>
 
         <!-- ===================================================
-             ¿POR QUÉ PATROCINARNOS?
+             MÉTRICAS (franja ancho completo)
              =================================================== -->
-        <section class="section-container fs-why-section" id="por-que" aria-labelledby="fs-why-title">
-            <div class="section-title section-title--center">
-                <h2 id="fs-why-title">¿POR QUÉ <span style="color:var(--c-red)">ELEGIRNOS?</span></h2>
-                <p>Tu inversión llega donde otros no pueden llegar</p>
-            </div>
-
-            <!-- Stats bar animada -->
-            <div class="fs-stats-row" id="fs-stats-row">
+        <div class="fs-stats-strip" aria-label="Cifras del equipo">
+            <div class="fs-stats-grid" id="fs-stats-row">
                 <div class="fs-stat" data-target="15" data-suffix="+">
-                    <span class="fs-stat__number" id="stat-years">0</span>
+                    <span class="fs-stat__number" id="stat-years">15+</span>
                     <span class="fs-stat__label">Años de historia</span>
                 </div>
-                <div class="fs-stat" data-target="56" data-suffix="+">
-                    <span class="fs-stat__number" id="stat-members">0</span>
-                    <span class="fs-stat__label">Ingenieros activos</span>
+                <div class="fs-stat" data-target="56" data-suffix="">
+                    <span class="fs-stat__number" id="stat-members">56</span>
+                    <span class="fs-stat__label">Miembros activos</span>
                 </div>
-                <div class="fs-stat" data-target="10" data-suffix="K+">
-                    <span class="fs-stat__number" id="stat-followers">0</span>
+                <div class="fs-stat" data-target="2600" data-suffix="+">
+                    <span class="fs-stat__number" id="stat-followers">2.600+</span>
                     <span class="fs-stat__label">Seguidores en RRSS</span>
                 </div>
                 <div class="fs-stat" data-target="6" data-suffix="">
-                    <span class="fs-stat__number" id="stat-awards">0</span>
+                    <span class="fs-stat__number" id="stat-awards">6</span>
                     <span class="fs-stat__label">Premios oficiales</span>
                 </div>
             </div>
+        </div>
 
-            <!-- Value props grid -->
-            <div class="fs-value-grid" role="list">
-                <article class="fs-value-card" role="listitem">
-                    <div class="fs-value-card__icon" aria-hidden="true">
-                        <i data-lucide="globe"></i>
+        <!-- ===================================================
+             ¿POR QUÉ ELEGIRNOS? (4 pilares del PDF + fotos reales)
+             =================================================== -->
+        <section class="section-container fs-why-section" id="por-que" aria-labelledby="fs-why-title">
+            <div class="section-title">
+                <h2 id="fs-why-title">¿POR QUÉ <span>ELEGIRNOS?</span></h2>
+                <p>Qué ofrecemos a las empresas que colaboran con MOTO-MAQLAB-UC3M.</p>
+            </div>
+
+            <div class="fs-pillars">
+
+                <!-- 1. Visibilidad de marca -->
+                <article class="fs-pillar">
+                    <div class="fs-pillar__content">
+                        <h3>Visibilidad de marca</h3>
+                        <ul class="fs-pillar__list">
+                            <li><strong>Contenido audiovisual y digital:</strong> Presencia de tu marca en nuestra web y redes sociales mediante piezas propias de alta calidad: procesos de fabricación, rodajes en pista y cobertura de eventos.</li>
+                            <li><strong>Prototipo, box y equipaciones:</strong> Integración del logotipo en el carenado, el espacio de box y la equipación del equipo y de los pilotos durante la temporada.</li>
+                            <li><strong>Escaparate internacional en MotorLand Aragón:</strong> Exposición ante miles de asistentes en una de las citas universitarias de ingeniería más relevantes de Europa, vinculando tu marca al rigor técnico y al desarrollo industrial.</li>
+                            <li><strong>Impacto universitario y local:</strong> Visibilidad en el campus de la UC3M, ferias tecnológicas y encuentros sectoriales.</li>
+                        </ul>
                     </div>
-                    <h3>Visibilidad Total</h3>
-                    <p>Tu logo en nuestra web, redes sociales, cartelería, equipaciones y en el prototipo frente a miles de espectadores en Motorland Aragón.</p>
+                    <figure class="fs-pillar__media">
+                        <img src="assets/img/para-patrocinadores/visibilidad_marca.webp" alt="Prototipos MOTO-MAQLAB-UC3M en box con los logotipos de los patrocinadores en el carenado" loading="lazy" />
+                    </figure>
                 </article>
-                <article class="fs-value-card" role="listitem">
-                    <div class="fs-value-card__icon" aria-hidden="true">
-                        <i data-lucide="trophy"></i>
+
+                <!-- 2. Talento joven -->
+                <article class="fs-pillar fs-pillar--reverse">
+                    <div class="fs-pillar__content">
+                        <h3>Talento joven</h3>
+                        <ul class="fs-pillar__list">
+                            <li><strong>Acceso directo a cantera:</strong> Conexión con 56 estudiantes multidisciplinarios habituados a trabajar bajo metodologías y estándares cercanos a la industria.</li>
+                            <li><strong>Formación aplicada:</strong> Posibilidad de impartir talleres técnicos especializados para formar a los estudiantes del equipo en sus propias herramientas o componentes.</li>
+                        </ul>
                     </div>
-                    <h3>Competición Europea</h3>
-                    <p>MotoStudent es la mayor competición universitaria de ingeniería de Europa. Asocia tu marca con la excelencia técnica y el rigor industrial.</p>
+                    <figure class="fs-pillar__media">
+                        <img src="assets/img/hero/sobre-nosotros.webp" alt="Equipo MOTO-MAQLAB-UC3M junto al prototipo en el Circuito de MotorLand Aragón" class="fs-img-top" loading="lazy" />
+                    </figure>
                 </article>
-                <article class="fs-value-card" role="listitem">
-                    <div class="fs-value-card__icon" aria-hidden="true">
-                        <i data-lucide="graduation-cap"></i>
+
+                <!-- 3. Banco de pruebas e innovación -->
+                <article class="fs-pillar">
+                    <div class="fs-pillar__content">
+                        <h3>Banco de pruebas e innovación</h3>
+                        <ul class="fs-pillar__list">
+                            <li><strong>Pruebas reales de piezas y soluciones:</strong> Valida tus componentes, materiales, utillaje o soluciones técnicas en condiciones exigentes de competición, con informes periódicos sobre la evolución del prototipo y el rendimiento en pista.</li>
+                            <li><strong>Respaldo institucional:</strong> Asociación con un proyecto vinculado a la Universidad Carlos III de Madrid, reforzando el posicionamiento tecnológico y de I+D de la empresa.</li>
+                        </ul>
                     </div>
-                    <h3>Talento Joven</h3>
-                    <p>Conecta directamente con los futuros ingenieros. 56 estudiantes multidisciplinares que aplican metodología industrial real en cada proyecto.</p>
+                    <figure class="fs-pillar__media">
+                        <img src="assets/img/sobre-nosotros/ingenieria_precision.webp" alt="Detalle técnico e ingeniería de precisión del prototipo MOTO-MAQLAB-UC3M" loading="lazy" />
+                    </figure>
                 </article>
-                <article class="fs-value-card" role="listitem">
-                    <div class="fs-value-card__icon" aria-hidden="true">
-                        <i data-lucide="handshake"></i>
+
+                <!-- 4. RSC y vías de colaboración -->
+                <article class="fs-pillar fs-pillar--reverse">
+                    <div class="fs-pillar__content">
+                        <h3>Responsabilidad Social Corporativa y vías de colaboración</h3>
+                        <ul class="fs-pillar__list">
+                            <li><strong>Compromiso medible:</strong> Apoyo a la formación en ingeniería y a la movilidad eficiente, alineado con criterios de sostenibilidad y compromiso social y con la reputación ante clientes e inversores.</li>
+                            <li><strong>Fórmulas flexibles y fiscalidad:</strong> Acuerdos económicos o en especie (maquinaria, software, mecanizado o piezas), con posibilidad de desgravación o deducción fiscal según el convenio y la validación de cada empresa.</li>
+                        </ul>
                     </div>
-                    <h3>Flexibilidad Total</h3>
-                    <p>La colaboración puede ser en metálico o en especie. Ambas modalidades reciben exactamente los mismos beneficios y reconocimiento.</p>
+                    <figure class="fs-pillar__media">
+                        <img src="assets/img/patrocinios/uc3m/Foto_4_UC3M.webp" alt="Estudiantes de MOTO-MAQLAB-UC3M presentando el prototipo eFuel en feria educativa con la UC3M" class="fs-img-top" loading="lazy" />
+                    </figure>
                 </article>
-                <article class="fs-value-card" role="listitem">
-                    <div class="fs-value-card__icon" aria-hidden="true">
-                        <i data-lucide="camera"></i>
-                    </div>
-                    <h3>Contenido Propio</h3>
-                    <p>Generamos contenido audiovisual de alta calidad: vídeos de fabricación, sesiones en pista y cobertura de eventos donde tu marca protagoniza.</p>
-                </article>
-                <article class="fs-value-card" role="listitem">
-                    <div class="fs-value-card__icon" aria-hidden="true">
-                        <i data-lucide="university"></i>
-                    </div>
-                    <h3>Respaldo UC3M</h3>
-                    <p>Somos el equipo oficial de la Universidad Carlos III de Madrid. Tu asociación con la UC3M refuerza tu imagen de empresa comprometida con la I+D.</p>
-                </article>
+
             </div>
         </section>
 
         <!-- ===================================================
-             RANGOS DE PATROCINIO
+             RANGOS DE PATROCINIO (4 columnas planas, texto exacto del dossier)
              =================================================== -->
         <section class="section-container fs-tiers-section" id="rangos" aria-labelledby="fs-tiers-title">
-            <div class="section-title section-title--center">
-                <h2 id="fs-tiers-title">RANGOS DE <span style="color:var(--c-red)">PATROCINIO</span></h2>
-                <p>Elige el nivel que mejor se adapta a tu empresa</p>
+            <div class="section-title">
+                <h2 id="fs-tiers-title">RANGOS DE <span>PATROCINIO</span></h2>
+                <p>Elige el nivel que mejor se adapta a tu empresa.</p>
             </div>
 
-            <div class="fs-tiers-grid" role="list">
+            <div class="fs-tiers-board" role="list">
 
                 <!-- BRONCE -->
-                <article class="fs-tier-card fs-tier-card--bronze" role="listitem" data-tier="bronce">
-                    <div class="fs-tier-card__glow" aria-hidden="true"></div>
-                    <header class="fs-tier-card__header">
-                        <div class="fs-tier-card__medal" aria-hidden="true"><i data-lucide="award"></i></div>
-                        <h3 class="fs-tier-card__name">BRONCE</h3>
-                        <div class="fs-tier-card__price">
-                            <span class="fs-tier-card__from">desde</span>
-                            <span class="fs-tier-card__amount">500<span class="fs-tier-card__currency">€</span></span>
-                        </div>
+                <article class="fs-tier-col fs-tier-col--bronze" role="listitem" data-tier="bronce">
+                    <header class="fs-tier-col__head">
+                        <h3 class="fs-tier-col__name">BRONCE</h3>
+                        <div class="fs-tier-col__price">+500€</div>
                     </header>
-                    <ul class="fs-tier-card__benefits" aria-label="Beneficios Bronce">
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Logo y link en nuestra <strong>web</strong></span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Logo en <strong>redes sociales</strong> (publicaciones de patrocinadores)</span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Logo en <strong>cartelería</strong> de actos y eventos</span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Presencia en todos los <strong>actos y eventos</strong> del equipo</span>
-                        </li>
+                    <ul class="fs-tier-col__list" aria-label="Beneficios Bronce">
+                        <li>Logo y link presente en medios de difusión: web, redes sociales, cartelería y actos/eventos</li>
                     </ul>
-                    <a href="#contacto" class="fs-tier-card__cta">Contactar →</a>
+                    <a href="#contacto" class="fs-tier-col__cta">Contactar <span aria-hidden="true">→</span></a>
                 </article>
 
                 <!-- PLATA -->
-                <article class="fs-tier-card fs-tier-card--silver" role="listitem" data-tier="plata">
-                    <div class="fs-tier-card__glow" aria-hidden="true"></div>
-                    <header class="fs-tier-card__header">
-                        <div class="fs-tier-card__medal" aria-hidden="true"><i data-lucide="shield"></i></div>
-                        <h3 class="fs-tier-card__name">PLATA</h3>
-                        <div class="fs-tier-card__price">
-                            <span class="fs-tier-card__from">desde</span>
-                            <span class="fs-tier-card__amount">2.000<span class="fs-tier-card__currency">€</span></span>
-                        </div>
+                <article class="fs-tier-col fs-tier-col--silver" role="listitem" data-tier="plata">
+                    <header class="fs-tier-col__head">
+                        <h3 class="fs-tier-col__name">PLATA</h3>
+                        <div class="fs-tier-col__price">+2.000€</div>
                     </header>
-                    <ul class="fs-tier-card__benefits" aria-label="Beneficios Plata">
-                        <li class="fs-tier-card__inherited">
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Todo lo del nivel <strong>Bronce</strong></span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Logo en <strong>equipaciones</strong> del equipo: chaquetas, polos y camisetas</span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>2 logos de <strong>100 cm²</strong> en la motocicleta</span>
-                        </li>
+                    <ul class="fs-tier-col__list" aria-label="Beneficios Plata">
+                        <li>Logo y link presente en medios de difusión: web, redes sociales, cartelería y actos/eventos</li>
+                        <li>Logo en las equipaciones del equipo: chaquetas, polos y camisetas</li>
+                        <li>2 logos de 100 cm² en la motocicleta</li>
                     </ul>
-                    <a href="#contacto" class="fs-tier-card__cta">Contactar →</a>
+                    <a href="#contacto" class="fs-tier-col__cta">Contactar <span aria-hidden="true">→</span></a>
                 </article>
 
                 <!-- ORO -->
-                <article class="fs-tier-card fs-tier-card--gold" role="listitem" data-tier="oro">
-                    <div class="fs-tier-card__glow" aria-hidden="true"></div>
-                    <header class="fs-tier-card__header">
-                        <div class="fs-tier-card__medal" aria-hidden="true"><i data-lucide="star"></i></div>
-                        <h3 class="fs-tier-card__name">ORO</h3>
-                        <div class="fs-tier-card__price">
-                            <span class="fs-tier-card__from">desde</span>
-                            <span class="fs-tier-card__amount">5.000<span class="fs-tier-card__currency">€</span></span>
-                        </div>
+                <article class="fs-tier-col fs-tier-col--gold" role="listitem" data-tier="oro">
+                    <header class="fs-tier-col__head">
+                        <h3 class="fs-tier-col__name">ORO</h3>
+                        <div class="fs-tier-col__price">+5.000€</div>
                     </header>
-                    <ul class="fs-tier-card__benefits" aria-label="Beneficios Oro">
-                        <li class="fs-tier-card__inherited">
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Todo lo del nivel <strong>Plata</strong></span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>2 logos de 100 cm² en zona de <strong>alta visibilidad</strong> de la moto</span>
-                        </li>
+                    <ul class="fs-tier-col__list" aria-label="Beneficios Oro">
+                        <li>Logo y link presente en medios de difusión: web, redes sociales, cartelería y actos/eventos</li>
+                        <li>Logo en las equipaciones del equipo: chaquetas, polos y camisetas</li>
+                        <li>2 logos de 100 cm² en la zona de alta visibilidad en la motocicleta</li>
                     </ul>
-                    <a href="#contacto" class="fs-tier-card__cta fs-tier-card__cta--gold">Contactar →</a>
+                    <a href="#contacto" class="fs-tier-col__cta">Contactar <span aria-hidden="true">→</span></a>
                 </article>
 
                 <!-- PLATINO -->
-                <article class="fs-tier-card fs-tier-card--platinum" role="listitem" data-tier="platino">
-                    <div class="fs-tier-card__glow" aria-hidden="true"></div>
-                    <div class="fs-tier-card__shimmer" aria-hidden="true"></div>
-                    <header class="fs-tier-card__header">
-                        <div class="fs-tier-card__medal" aria-hidden="true"><i data-lucide="gem"></i></div>
-                        <h3 class="fs-tier-card__name">PLATINO</h3>
-                        <div class="fs-tier-card__price">
-                            <span class="fs-tier-card__from">desde</span>
-                            <span class="fs-tier-card__amount">10.000<span class="fs-tier-card__currency">€</span></span>
-                        </div>
+                <article class="fs-tier-col fs-tier-col--platinum" role="listitem" data-tier="platino">
+                    <header class="fs-tier-col__head">
+                        <h3 class="fs-tier-col__name">PLATINO</h3>
+                        <div class="fs-tier-col__price">+10.000€</div>
                     </header>
-                    <ul class="fs-tier-card__benefits" aria-label="Beneficios Platino">
-                        <li class="fs-tier-card__inherited">
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Todo lo del nivel <strong>Oro</strong></span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Actos y eventos <strong>bajo petición</strong> (con previo aviso)</span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span><strong>Páginas dedicadas</strong> en la web explicando el uso de sus productos</span>
-                        </li>
-                        <li>
-                            <i data-lucide="check" aria-hidden="true"></i>
-                            <span>Presencia en el <strong>carrusel de inicio</strong> para máxima exposición</span>
-                        </li>
+                    <ul class="fs-tier-col__list" aria-label="Beneficios Platino">
+                        <li>Logo y link presente en medios de difusión: web, redes sociales, cartelería y actos/eventos</li>
+                        <li>Logo en las equipaciones del equipo: chaquetas, polos y camisetas</li>
+                        <li>2 logos de 100 cm² en la zona de alta visibilidad en la motocicleta</li>
+                        <li>Actos y eventos bajo petición (con previo aviso)</li>
+                        <li>Disposición de exposición de la motocicleta en su sede tras la competición</li>
+                        <li>Página dedicada en la web explicando el uso de sus productos</li>
+                        <li>Presencia en el carrusel de inicio de la web para máxima exposición</li>
                     </ul>
-                    <a href="#contacto" class="fs-tier-card__cta fs-tier-card__cta--platinum">Contactar →</a>
+                    <a href="#contacto" class="fs-tier-col__cta">Contactar <span aria-hidden="true">→</span></a>
                 </article>
 
             </div>
 
-            <!-- Nota pie de tabla -->
             <p class="fs-tiers-note" role="note">
-                <i data-lucide="info" aria-hidden="true"></i>
                 La colaboración puede ser <strong>por financiación o en especie</strong> y se tendrán los mismos beneficios en ambos casos.
             </p>
         </section>
 
         <!-- ===================================================
-             NUESTROS PATROCINADORES ACTUALES (teaser marquee)
+             NUESTROS PATROCINADORES ACTUALES (carrusel con todos)
              =================================================== -->
         <section class="section-container fs-current-sponsors" aria-labelledby="fs-current-title">
-            <div class="section-title section-title--center">
-                <h2 id="fs-current-title">YA CONFÍAN <span style="color:var(--c-red)">EN NOSOTROS</span></h2>
-                <p>Empresas que han elegido apostar por la ingeniería y el talento joven</p>
+            <div class="section-title">
+                <h2 id="fs-current-title">YA CONFÍAN <span>EN NOSOTROS</span></h2>
+                <p>Empresas que han elegido apostar por la ingeniería y el talento joven.</p>
             </div>
-            <div class="sponsors-marquee" style="margin-top: 2rem;" aria-label="Patrocinadores actuales">
+            <div class="sponsors-marquee" style="margin-top: 2rem;" aria-label="Todos los patrocinadores actuales">
                 <div class="sponsors-track"></div>
             </div>
-            <div class="center-btn" style="margin-top: 2.5rem;">
+            <div class="fs-marquee-cta">
                 <a href="patrocinadores.html" class="btn btn--outline">Ver todos los patrocinadores →</a>
-            </div>
-        </section>
-
-        <!-- ===================================================
-             EQUIPO DE PATROCINIOS
-             =================================================== -->
-        <section class="section-container fs-team-section" id="equipo-patrocinios" aria-labelledby="fs-team-title">
-            <div class="section-title section-title--center">
-                <h2 id="fs-team-title">NUESTRO EQUIPO DE <span style="color:var(--c-red)">PATROCINIOS</span></h2>
-                <p>Habla directamente con las personas responsables</p>
-            </div>
-            <div class="fs-contact-grid">
-
-                <article class="fs-contact-card">
-                    <img src="assets/img/equipo/patrocinadores/paula_mendoza_artiles.webp" alt="Paula Mendoza" class="fs-contact-card__avatar" style="object-fit: cover;" />
-                    <div class="fs-contact-card__info">
-                        <h3>Paula Mendoza</h3>
-                        <span class="fs-contact-card__role">Jefa de Patrocinadores</span>
-                        <a href="mailto:motomaqlabuc3m@uc3m.es" class="fs-contact-card__email">
-                            <i data-lucide="mail" aria-hidden="true"></i>
-                            motomaqlabuc3m@uc3m.es
-                        </a>
-                    </div>
-                </article>
-
-                <article class="fs-contact-card">
-                    <img src="assets/img/equipo/dinamica/david_otero_diez.webp" alt="David Otero" class="fs-contact-card__avatar" style="object-fit: cover;" />
-                    <div class="fs-contact-card__info">
-                        <h3>David Otero</h3>
-                        <span class="fs-contact-card__role">Jefe de Equipo</span>
-                        <a href="mailto:motomaqlabuc3m@uc3m.es" class="fs-contact-card__email">
-                            <i data-lucide="mail" aria-hidden="true"></i>
-                            motomaqlabuc3m@uc3m.es
-                        </a>
-                    </div>
-                </article>
-
-                <article class="fs-contact-card">
-                    <img src="assets/img/equipo/patrocinadores/carlos_calles_gomez.webp" alt="Carlos Calles" class="fs-contact-card__avatar" style="object-fit: cover; object-position: top;" />
-                    <div class="fs-contact-card__info">
-                        <h3>Carlos Calles</h3>
-                        <span class="fs-contact-card__role">Jefe de Organización</span>
-                        <a href="mailto:motomaqlabuc3m@uc3m.es" class="fs-contact-card__email">
-                            <i data-lucide="mail" aria-hidden="true"></i>
-                            motomaqlabuc3m@uc3m.es
-                        </a>
-                    </div>
-                </article>
-
             </div>
         </section>
 
@@ -405,9 +317,9 @@
                     <h2 id="fs-form-title">¿LISTO PARA<br><span>COLABORAR?</span></h2>
                     <p>Cuéntanos quién eres y qué nivel te interesa. Nos ponemos en contacto contigo en menos de 48 horas.</p>
                     <ul class="fs-form-perks" aria-label="Razones para contactar">
-                        <li><i data-lucide="clock" aria-hidden="true"></i> Respuesta en menos de 48h</li>
-                        <li><i data-lucide="file-text" aria-hidden="true"></i> Dossier de patrocinio completo</li>
-                        <li><i data-lucide="message-circle" aria-hidden="true"></i> Trato personalizado y directo</li>
+                        <li>Respuesta en menos de 48h</li>
+                        <li>Dossier de patrocinio completo</li>
+                        <li>Trato personalizado y directo</li>
                     </ul>
                 </div>
 
@@ -419,6 +331,11 @@
                     novalidate
                     aria-label="Formulario de contacto para patrocinadores"
                 >
+                    <div class="fs-form-error" id="form-error" role="alert" aria-live="polite" hidden>
+                        <i data-lucide="alert-circle" aria-hidden="true"></i>
+                        <span id="form-error-text"></span>
+                    </div>
+
                     <div class="fs-form__row">
                         <div class="fs-form__group">
                             <label for="empresa">Empresa <span aria-label="obligatorio">*</span></label>
@@ -428,8 +345,11 @@
                                 name="empresa"
                                 placeholder="Nombre de tu empresa"
                                 required
+                                maxlength="120"
                                 autocomplete="organization"
+                                aria-describedby="err-empresa"
                             />
+                            <span class="fs-field-error" id="err-empresa" role="alert"></span>
                         </div>
                         <div class="fs-form__group">
                             <label for="nombre">Nombre <span aria-label="obligatorio">*</span></label>
@@ -439,8 +359,11 @@
                                 name="nombre"
                                 placeholder="Tu nombre y apellidos"
                                 required
+                                maxlength="120"
                                 autocomplete="name"
+                                aria-describedby="err-nombre"
                             />
+                            <span class="fs-field-error" id="err-nombre" role="alert"></span>
                         </div>
                     </div>
                     <div class="fs-form__row">
@@ -452,8 +375,11 @@
                                 name="email"
                                 placeholder="tu@empresa.com"
                                 required
+                                maxlength="160"
                                 autocomplete="email"
+                                aria-describedby="err-email"
                             />
+                            <span class="fs-field-error" id="err-email" role="alert"></span>
                         </div>
                         <div class="fs-form__group">
                             <label for="telefono">Teléfono</label>
@@ -462,21 +388,25 @@
                                 id="telefono"
                                 name="telefono"
                                 placeholder="+34 600 000 000"
+                                maxlength="30"
                                 autocomplete="tel"
+                                aria-describedby="err-telefono"
                             />
+                            <span class="fs-field-error" id="err-telefono" role="alert"></span>
                         </div>
                     </div>
                     <div class="fs-form__group">
                         <label for="rango">Rango de interés <span aria-label="obligatorio">*</span></label>
-                        <select id="rango" name="rango" required>
+                        <select id="rango" name="rango" required aria-describedby="err-rango">
                             <option value="" disabled selected>Selecciona un rango</option>
-                            <option value="bronce">🥉 Bronce — desde 500€</option>
-                            <option value="plata">🥈 Plata — desde 2.000€</option>
-                            <option value="oro">🥇 Oro — desde 5.000€</option>
-                            <option value="platino">💎 Platino — desde 10.000€</option>
-                            <option value="especie">📦 Colaboración en especie</option>
-                            <option value="otro">💬 Quiero saber más primero</option>
+                            <option value="bronce">Bronce — desde 500€</option>
+                            <option value="plata">Plata — desde 2.000€</option>
+                            <option value="oro">Oro — desde 5.000€</option>
+                            <option value="platino">Platino — desde 10.000€</option>
+                            <option value="especie">Colaboración en especie</option>
+                            <option value="otro">Quiero saber más primero</option>
                         </select>
+                        <span class="fs-field-error" id="err-rango" role="alert"></span>
                     </div>
                     <div class="fs-form__group">
                         <label for="mensaje">Mensaje</label>
@@ -484,18 +414,20 @@
                             id="mensaje"
                             name="mensaje"
                             rows="4"
+                            maxlength="2000"
                             placeholder="Cuéntanos sobre tu empresa y qué tipo de colaboración te interesa..."
+                            aria-describedby="err-mensaje"
                         ></textarea>
+                        <span class="fs-field-error" id="err-mensaje" role="alert"></span>
                     </div>
 
                     <!-- Honeypot anti-spam (oculto) -->
-                    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+                    <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
                     <!-- Formspree config -->
                     <input type="hidden" name="_subject" value="Nuevo contacto de patrocinio — MOTO-MAQLAB-UC3M" />
 
                     <button type="submit" class="fs-form__submit" id="form-submit-btn">
                         <span class="fs-form__submit-text">Enviar mensaje</span>
-                        <i data-lucide="send" aria-hidden="true"></i>
                     </button>
 
                     <p class="fs-form__privacy">
@@ -503,7 +435,7 @@
                     </p>
                 </form>
 
-                <!-- Success / Error states -->
+                <!-- Estado de éxito -->
                 <div class="fs-form-success" id="form-success" role="alert" aria-live="polite" hidden>
                     <div class="fs-form-success__icon" aria-hidden="true">
                         <i data-lucide="check-circle-2"></i>

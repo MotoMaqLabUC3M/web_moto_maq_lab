@@ -1,4 +1,24 @@
 document.addEventListener('DOMContentLoaded', () => {
+    function sanitize(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function safeUrl(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        if (/^[a-zA-Z0-9._/\- ]+$/.test(trimmed) && !trimmed.includes('..')) {
+            return encodeURI(trimmed);
+        }
+        return '';
+    }
     
     const pressGrid = document.getElementById('press-grid');
     const mediaGallery = document.getElementById('media-gallery');
@@ -92,18 +112,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!pressGrid) return;
         pressGrid.innerHTML = '';
         pressData.forEach(item => {
+            const safeLink = safeUrl(item.url);
+            const safeImg = safeUrl(item.img);
+            if (!safeLink) return;
             const article = document.createElement('a');
             article.className = 'press-card stagger-reveal';
-            article.href = item.url;
+            article.href = safeLink;
             article.target = '_blank';
+            article.rel = 'noopener noreferrer';
             article.innerHTML = `
                 <div class="press-card__img">
-                    <img src="${item.img}" alt="${item.title}" loading="lazy">
+                    <img src="${sanitize(safeImg)}" alt="${sanitize(item.title)}" loading="lazy">
                 </div>
                 <div class="press-card__content">
-                    <span class="press-card__meta">${item.outlet} &bull; ${item.date}</span>
-                    <h3>${item.title}</h3>
-                    <p>${item.excerpt}</p>
+                    <span class="press-card__meta">${sanitize(item.outlet)} &bull; ${sanitize(item.date)}</span>
+                    <h3>${sanitize(item.title)}</h3>
+                    <p>${sanitize(item.excerpt)}</p>
                 </div>
             `;
             pressGrid.appendChild(article);
@@ -114,8 +138,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!mediaGallery) return;
         mediaGallery.innerHTML = '';
         galleryData.forEach(item => {
+            const safeSrc = safeUrl(item.src);
+            const safeThumb = safeUrl(item.thumb || item.src);
+            const safeItemUrl = safeUrl(item.url);
+            if (!safeSrc) return;
+
             const div = document.createElement('div');
-            div.className = `gallery-item stagger-reveal ${item.type}`;
+            div.className = `gallery-item stagger-reveal ${sanitize(item.type)}`;
             div.dataset.type = item.type;
             
             let icon = '';
@@ -123,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (item.type === 'video') {
                 icon = '<div class="media-icon"><i data-lucide="play"></i></div>';
-                mediaHtml = `<video src="${item.src}" muted loop playsinline></video>`;
+                mediaHtml = `<video src="${sanitize(safeSrc)}" muted loop playsinline></video>`;
                 
                 // Play on hover for video thumbnails
                 div.addEventListener('mouseenter', () => {
@@ -136,13 +165,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             } else if (item.type === '3d') {
                 icon = '<div class="media-icon"><i data-lucide="box"></i></div>';
-                mediaHtml = `<img src="${item.thumb || item.src}" alt="${item.title}" loading="lazy">`;
+                mediaHtml = `<img src="${sanitize(safeThumb)}" alt="${sanitize(item.title)}" loading="lazy">`;
             } else {
-                mediaHtml = `<img src="${item.src}" alt="${item.title}" loading="lazy">`;
+                mediaHtml = `<img src="${sanitize(safeSrc)}" alt="${sanitize(item.title)}" loading="lazy">`;
             }
             
             // Add external link icon if it has a URL
-            if (item.url && item.type !== 'video' && item.type !== '3d') {
+            if (safeItemUrl && item.type !== 'video' && item.type !== '3d') {
                 icon = '<div class="media-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></div>';
             }
 
@@ -150,21 +179,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${mediaHtml}
                 ${icon}
                 <div class="gallery-overlay">
-                    <h4>${item.title}</h4>
+                    <h4>${sanitize(item.title)}</h4>
                 </div>
             `;
 
-            // Clic para abrir modal o enlace externo
+            // Clic para abrir modal o enlace externo (DOM API segura, sin innerHTML)
             div.addEventListener('click', () => {
-                if (item.url) {
-                    window.open(item.url, '_blank');
+                if (safeItemUrl) {
+                    window.open(safeItemUrl, '_blank', 'noopener,noreferrer');
                     return;
                 }
-                modalContent.innerHTML = '';
+                modalContent.textContent = '';
                 if (item.type === 'video') {
-                    modalContent.innerHTML = `<video src="${item.src}" controls autoplay style="max-height: 85vh; max-width: 100%; object-fit: contain;"></video>`;
+                    const video = document.createElement('video');
+                    video.src = safeSrc;
+                    video.controls = true;
+                    video.autoplay = true;
+                    video.style.maxHeight = '85vh';
+                    video.style.maxWidth = '100%';
+                    video.style.objectFit = 'contain';
+                    modalContent.appendChild(video);
                 } else {
-                    modalContent.innerHTML = `<img src="${item.src}" style="width:100%">`;
+                    const img = document.createElement('img');
+                    img.src = safeSrc;
+                    img.alt = String(item.title || '');
+                    img.style.width = '100%';
+                    modalContent.appendChild(img);
                 }
                 modal.classList.add('active');
             });
@@ -210,14 +250,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
         igGrid.innerHTML = '';
         mockData.forEach(item => {
+            const safeLink = safeUrl(item.url);
+            const safeSrc = safeUrl(item.src);
+            if (!safeLink || !safeSrc) return;
             const a = document.createElement('a');
             a.className = 'ig-post stagger-reveal';
-            a.href = item.url;
+            a.href = safeLink;
             a.target = '_blank';
+            a.rel = 'noopener noreferrer';
             
             let mediaTag = item.type === 'video' 
-                ? `<video src="${item.src}" autoplay loop muted playsinline></video>`
-                : `<img src="${item.src}" alt="Instagram post" loading="lazy">`;
+                ? `<video src="${sanitize(safeSrc)}" autoplay loop muted playsinline></video>`
+                : `<img src="${sanitize(safeSrc)}" alt="Instagram post" loading="lazy">`;
 
             a.innerHTML = `
                 ${mediaTag}

@@ -11,16 +11,16 @@ function initMobileMenu() {
 
     document.querySelectorAll(".mobile-menu a").forEach((link) => {
         link.addEventListener("click", (e) => {
-            // Only intercept dropdown toggles when the hamburger is visible (mobile)
             const hamburgerVisible = window.getComputedStyle(hamburger).display !== "none";
-            if (link.classList.contains("nav-dropdown-toggle") && hamburgerVisible) {
+            if (link.classList.contains("nav-dropdown-toggle")) {
                 e.preventDefault();
-                const dropdown = link.parentElement;
-                // Close other open dropdowns
-                document.querySelectorAll(".nav-dropdown.active").forEach(d => {
-                    if (d !== dropdown) d.classList.remove("active");
-                });
-                dropdown.classList.toggle("active");
+                if (hamburgerVisible) {
+                    const dropdown = link.parentElement;
+                    document.querySelectorAll(".nav-dropdown.active").forEach(d => {
+                        if (d !== dropdown) d.classList.remove("active");
+                    });
+                    dropdown.classList.toggle("active");
+                }
                 return;
             }
             // Close mobile menu when navigating

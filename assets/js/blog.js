@@ -101,8 +101,11 @@
             var matchPdf = post.contenido ? post.contenido.match(/\[pdf:([^\]]+)\]/) : null;
             
             if (post.categoria && post.categoria.toLowerCase() === 'newsletter' && matchPdf) {
-                isPdfDirect = true;
-                pdfUrl = matchPdf[1];
+                var candidatePdf = String(matchPdf[1]).trim();
+                if (/^(https?:\/\/|\/|assets\/)/i.test(candidatePdf) && !/^(javascript|data|vbscript):/i.test(candidatePdf)) {
+                    isPdfDirect = true;
+                    pdfUrl = candidatePdf;
+                }
             }
 
             if (isPdfDirect) {

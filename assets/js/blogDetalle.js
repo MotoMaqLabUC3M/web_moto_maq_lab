@@ -84,11 +84,12 @@
 
     function heroBgStyle(imagen) {
         if (!imagen) return '';
-        var safeUrl = String(imagen).replace(/'/g, '%27');
-        if (!safeUrl.startsWith('/') && !safeUrl.startsWith('http')) {
-            safeUrl = '/' + safeUrl;
+        var raw = String(imagen).trim();
+        if (/^(javascript|data|vbscript):/i.test(raw) || /[()"'\\<>]/.test(raw)) return '';
+        if (!raw.startsWith('/') && !/^https?:\/\//i.test(raw)) {
+            raw = '/' + raw;
         }
-        return ' style="--ev-hero-bg:url(\'' + safeUrl + '\')"';
+        return ' style="--ev-hero-bg:url(\'' + encodeURI(raw).replace(/'/g, '%27') + '\')"';
     }
 
     function render(container, post, equipoData) {
@@ -187,7 +188,7 @@
             }
             var linkText = sanitize(match[1]);
             var linkUrl = match[2].trim();
-            if (/^javascript:/i.test(linkUrl) || /[\s"']/i.test(linkUrl)) {
+            if (/^(javascript|data|vbscript):/i.test(linkUrl) || /[\s"']/i.test(linkUrl)) {
                 parts.push(linkText);
             } else {
                 parts.push('<a href="' + encodeURI(linkUrl) + '" target="_blank" rel="noopener noreferrer" class="blog-inline-a">' + linkText + '</a>');
@@ -234,7 +235,7 @@
                 var matchImg = line.match(/^\[img:([^|]+)\|?([^\]]*)\]$/);
                 if (matchImg) {
                     var rawSrc = matchImg[1].trim();
-                    if (!/^javascript:/i.test(rawSrc)) {
+                    if (!/^(javascript|data|vbscript):/i.test(rawSrc) && !rawSrc.includes('..')) {
                         var alt = (matchImg[2] || '').trim();
                         if (!alt) {
                             alt = 'Ilustración del artículo — MOTO-MAQLAB-UC3M';
@@ -253,14 +254,14 @@
                 var matchPdf = line.match(/^\[pdf:([^\]]+)\]$/);
                 if (matchPdf) {
                     var pdfUrl = matchPdf[1].trim();
-                    if (!/^javascript:/i.test(pdfUrl)) {
+                    if (!/^(javascript|data|vbscript):/i.test(pdfUrl) && !pdfUrl.includes('..')) {
                         if (!inSection) {
                             html += '<section class="sp-text-block">';
                             inSection = true;
                         }
                         html += '<div class="pdf-viewer-block">';
                         html += '<iframe src="' + encodeURI(pdfUrl) + '" class="pdf-viewer-frame" title="Documento PDF embebido"></iframe>';
-                        html += '<div class="pdf-viewer-actions"><a href="' + encodeURI(pdfUrl) + '" target="_blank" class="btn btn--primary pdf-viewer-open-tab">' + (isEnglish ? 'Open PDF in new tab' : 'Abrir PDF en otra pestaña') + '</a></div>';
+                        html += '<div class="pdf-viewer-actions"><a href="' + encodeURI(pdfUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primary pdf-viewer-open-tab">' + (isEnglish ? 'Open PDF in new tab' : 'Abrir PDF en otra pestaña') + '</a></div>';
                         html += '</div>';
                     }
                 }

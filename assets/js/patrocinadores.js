@@ -8,6 +8,17 @@
             .replace(/'/g, '&#039;');
     }
 
+    function safeHref(url) {
+        if (!url || typeof url !== 'string') return '';
+        const trimmed = url.trim();
+        if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
+        if (/^https?:\/\//i.test(trimmed)) return sanitize(trimmed);
+        if (/^[a-zA-Z0-9._/\-?#=&%]+$/.test(trimmed) && !trimmed.includes('..')) {
+            return sanitize(trimmed);
+        }
+        return '';
+    }
+
 
 /**
  * patrocinadores.js - Renders sponsor sections from JSON data
@@ -65,8 +76,8 @@ function createTierHTML(tier, isEnglish) {
     const sponsorsHTML = tier.sponsors.map(sponsor => createSponsorCardHTML(sponsor, tier, isEnglish)).join('');
 
     return `
-        <div class="sponsor-tier ${tier.cssClass}">
-            <h3 class="tier-title">${tier.name}</h3>
+        <div class="sponsor-tier ${sanitize(tier.cssClass)}">
+            <h3 class="tier-title">${sanitize(tier.name)}</h3>
             <div class="tier-list">
                 ${sponsorsHTML}
             </div>
@@ -105,7 +116,7 @@ function createSponsorCardHTML(sponsor, tier, isEnglish) {
     if (isPlatinum) {
         cardContent = `
             <div class="${cardClass}${clickableClass}">
-                <div class="sponsor-logo-wrapper ${tier.logoSize}">
+                <div class="sponsor-logo-wrapper ${sanitize(tier.logoSize)}">
                     <img src="${sanitize(sponsor.logo)}" alt="Logo de ${sanitize(sponsor.name)}" />
                 </div>
                 <div class="card-content">
@@ -118,7 +129,7 @@ function createSponsorCardHTML(sponsor, tier, isEnglish) {
     } else if (isGold) {
         cardContent = `
             <div class="${cardClass}${clickableClass}">
-                <div class="sponsor-logo-wrapper ${tier.logoSize}">
+                <div class="sponsor-logo-wrapper ${sanitize(tier.logoSize)}">
                     <img src="${sanitize(sponsor.logo)}" alt="Logo de ${sanitize(sponsor.name)}" />
                 </div>
                 <${headingTag}>${sanitize(sponsor.name)}</${headingTag}>
@@ -129,7 +140,7 @@ function createSponsorCardHTML(sponsor, tier, isEnglish) {
     } else {
         cardContent = `
             <div class="${cardClass}${clickableClass}">
-                <div class="sponsor-logo-wrapper ${tier.logoSize}">
+                <div class="sponsor-logo-wrapper ${sanitize(tier.logoSize)}">
                     <img src="${sanitize(sponsor.logo)}" alt="Logo de ${sanitize(sponsor.name)}" />
                 </div>
                 <${headingTag}>${sanitize(sponsor.name)}</${headingTag}>
@@ -140,10 +151,12 @@ function createSponsorCardHTML(sponsor, tier, isEnglish) {
     }
 
     // Wrap in link if has dedicated page or external website
-    if (sponsor.dedicatedPage) {
-        return `<a href="${sponsor.dedicatedPage}" class="sponsor-card-link" aria-label="Ver página de ${sanitize(sponsor.name)}">${cardContent}</a>`;
-    } else if (sponsor.website) {
-        return `<a href="${sponsor.website}" target="_blank" rel="noopener noreferrer" class="sponsor-card-link" aria-label="Visitar web de ${sanitize(sponsor.name)}">${cardContent}</a>`;
+    const safeDedicated = safeHref(sponsor.dedicatedPage);
+    const safeWebsite = safeHref(sponsor.website);
+    if (safeDedicated) {
+        return `<a href="${safeDedicated}" class="sponsor-card-link" aria-label="Ver página de ${sanitize(sponsor.name)}">${cardContent}</a>`;
+    } else if (safeWebsite) {
+        return `<a href="${safeWebsite}" target="_blank" rel="noopener noreferrer" class="sponsor-card-link" aria-label="Visitar web de ${sanitize(sponsor.name)}">${cardContent}</a>`;
     }
 
     return cardContent;

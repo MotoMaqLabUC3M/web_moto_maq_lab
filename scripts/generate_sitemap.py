@@ -123,6 +123,14 @@ PAGE_HERO_IMAGES = {
         "assets/img/hero/patrocinadores.webp",
         "MOTO-MAQLAB-UC3M Sponsors — companies and institutions supporting competition engineering"
     ),
+    "para-patrocinadores.html": (
+        "assets/img/hero/para-patrocinadores.webp",
+        "Colabora con MOTO-MAQLAB-UC3M como patrocinador — rangos Bronce, Plata, Oro y Platino"
+    ),
+    "for-sponsors.html": (
+        "assets/img/hero/para-patrocinadores.webp",
+        "Become a MOTO-MAQLAB-UC3M sponsor — Bronze, Silver, Gold and Platinum tiers"
+    ),
     "eventos.html": (
         "assets/img/hero/eventos.webp",
         "Eventos y calendario del equipo MOTO-MAQLAB-UC3M en MotoStudent"
@@ -167,6 +175,8 @@ MAIN_PAGES = [
     {"file": "team.html", "loc": "/team.html", "changefreq": "monthly", "priority": "0.8"},
     {"file": "patrocinadores.html", "loc": "/patrocinadores.html", "changefreq": "monthly", "priority": "0.8"},
     {"file": "sponsors.html", "loc": "/sponsors.html", "changefreq": "monthly", "priority": "0.8"},
+    {"file": "para-patrocinadores.html", "loc": "/para-patrocinadores.html", "changefreq": "monthly", "priority": "0.9"},
+    {"file": "for-sponsors.html", "loc": "/for-sponsors.html", "changefreq": "monthly", "priority": "0.9"},
     {"file": "eventos.html", "loc": "/eventos.html", "changefreq": "weekly", "priority": "0.8"},
     {"file": "events.html", "loc": "/events.html", "changefreq": "weekly", "priority": "0.8"},
     {"file": "blog.html", "loc": "/blog.html", "changefreq": "weekly", "priority": "0.8"},

@@ -1,171 +1,385 @@
 /**
  * forSponsors.js
  * Lógica para la página "Para Patrocinadores" / "For Sponsors"
- * Incluye: animación de números (estadísticas), form handling, y selección de tier.
+ * Incluye: contadores animados accesibles, preselección de rango,
+ * validación inline estilo Apple HIG y envío seguro a Formspree.
  */
-document.addEventListener('DOMContentLoaded', () => {
-    initStatsCounters();
-    initTierSelection();
-    initFormHandling();
-});
+(function () {
+    'use strict';
 
-/**
- * Anima los números de las estadísticas cuando entran en la pantalla
- */
-function initStatsCounters() {
-    const statsRow = document.getElementById('fs-stats-row');
-    if (!statsRow) return;
+    const ALLOWED_TIERS = new Set(['bronce', 'plata', 'oro', 'platino', 'especie', 'otro']);
+    const TIER_ALIASES = {
+        bronze: 'bronce',
+        silver: 'plata',
+        gold: 'oro',
+        platinum: 'platino'
+    };
+    const FORMSPREE_PREFIX = 'https://formspree.io/f/';
+    const EMAIL_REGEX = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
+    const PHONE_REGEX = /^[+\d\s().-]{6,30}$/;
+    const SUBMIT_COOLDOWN_MS = 10000;
 
-    const stats = statsRow.querySelectorAll('.fs-stat');
-    let hasAnimated = false;
+    let lastSubmitAt = 0;
 
-    const animateCounters = () => {
-        if (hasAnimated) return;
-        hasAnimated = true;
+    const getLang = () => (document.documentElement.lang === 'en' ? 'en' : 'es');
+    const getLocale = () => (getLang() === 'en' ? 'en-US' : 'es-ES');
+    const prefersReducedMotion = () =>
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-        stats.forEach(stat => {
-            const targetStr = stat.getAttribute('data-target');
-            const target = parseInt(targetStr, 10);
-            const suffix = stat.getAttribute('data-suffix') || '';
-            const numberEl = stat.querySelector('.fs-stat__number');
-            if (!numberEl || isNaN(target)) return;
-
-            const duration = 2000; // ms
-            const frameRate = 30;
-            const totalFrames = Math.round((duration / 1000) * frameRate);
-            let frame = 0;
-
-            const updateCounter = () => {
-                frame++;
-                const progress = frame / totalFrames;
-                // Easing out cube
-                const currentCount = Math.round(target * (1 - Math.pow(1 - progress, 3)));
-
-                numberEl.textContent = currentCount + suffix;
-
-                if (frame < totalFrames) {
-                    requestAnimationFrame(updateCounter);
-                } else {
-                    numberEl.textContent = target + suffix;
-                }
-            };
-
-            requestAnimationFrame(updateCounter);
-        });
+    const MESSAGES = {
+        es: {
+            empresaRequired: 'Indica el nombre de tu empresa.',
+            empresaMax: 'El nombre de empresa no puede superar los 120 caracteres.',
+            nombreRequired: 'Indica tu nombre y apellidos.',
+            nombreMax: 'El nombre no puede superar los 120 caracteres.',
+            emailRequired: 'Indica una dirección de correo electrónico.',
+            emailInvalid: 'Introduce un email válido (por ejemplo: nombre@empresa.com).',
+            telefonoInvalid: 'Introduce un número de teléfono válido.',
+            rangoRequired: 'Selecciona un rango o modalidad de colaboración.',
+            rangoInvalid: 'La opción seleccionada no es válida.',
+            mensajeMax: 'El mensaje no puede superar los 2.000 caracteres.',
+            sending: 'Enviando…',
+            send: 'Enviar mensaje',
+            cooldown: 'Espera unos segundos antes de volver a enviar el formulario.',
+            formActionError: 'No se pudo validar el destino del formulario. Escríbenos a motomaqlabuc3m@uc3m.es.',
+            networkError: 'No se pudo enviar el mensaje. Comprueba tu conexión o escríbenos a motomaqlabuc3m@uc3m.es.'
+        },
+        en: {
+            empresaRequired: 'Please enter your company name.',
+            empresaMax: 'Company name must be 120 characters or fewer.',
+            nombreRequired: 'Please enter your full name.',
+            nombreMax: 'Name must be 120 characters or fewer.',
+            emailRequired: 'Please enter an email address.',
+            emailInvalid: 'Please enter a valid email address (e.g. name@company.com).',
+            telefonoInvalid: 'Please enter a valid phone number.',
+            rangoRequired: 'Please select a sponsorship tier or collaboration option.',
+            rangoInvalid: 'The selected option is not valid.',
+            mensajeMax: 'Message must be 2,000 characters or fewer.',
+            sending: 'Sending…',
+            send: 'Send Message',
+            cooldown: 'Please wait a few seconds before submitting again.',
+            formActionError: 'Unable to verify the form endpoint. Please email motomaqlabuc3m@uc3m.es.',
+            networkError: 'Could not send your message. Please check your connection or email motomaqlabuc3m@uc3m.es.'
+        }
     };
 
-    // Usar IntersectionObserver para detonar la animación
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver((entries) => {
-            if (entries[0].isIntersecting) {
-                animateCounters();
-                observer.disconnect();
-            }
-        }, { threshold: 0.5 });
+    const t = (key) => (MESSAGES[getLang()] && MESSAGES[getLang()][key]) || MESSAGES.es[key] || '';
 
-        observer.observe(statsRow);
-    } else {
-        // Fallback
-        animateCounters();
+    function stripHeaderBreaks(value) {
+        return String(value || '').replace(/[\r\n]+/g, ' ').trim();
     }
-}
 
-/**
- * Al hacer click en "Contactar" en una tarjeta de tier,
- * pre-selecciona esa opción en el formulario.
- */
-function initTierSelection() {
-    const tierCards = document.querySelectorAll('.fs-tier-card');
-    const formSelect = document.getElementById('rango');
+    document.addEventListener('DOMContentLoaded', () => {
+        initStatsCounters();
+        initTierSelection();
+        initFormHandling();
+    });
 
-    if (!formSelect) return;
+    /**
+     * Anima los números de las estadísticas cuando entran en la pantalla,
+     * respetando prefers-reduced-motion y el formato de miles del idioma.
+     */
+    function initStatsCounters() {
+        const statsRow = document.getElementById('fs-stats-row');
+        if (!statsRow) return;
 
-    tierCards.forEach(card => {
-        const btn = card.querySelector('.fs-tier-card__cta');
-        if (!btn) return;
+        const stats = statsRow.querySelectorAll('.fs-stat');
+        const locale = getLocale();
+        const formatVal = (n, suffix) => n.toLocaleString(locale) + suffix;
 
-        btn.addEventListener('click', (e) => {
-            const tierValue = card.getAttribute('data-tier');
-            if (tierValue) {
-                // El value en el select puede diferir un poco, intentar encajar
-                const option = Array.from(formSelect.options).find(opt => 
-                    opt.value.toLowerCase().includes(tierValue.toLowerCase())
-                );
-                
-                if (option) {
-                    formSelect.value = option.value;
-                    // Opcional: efecto visual de selección
-                    formSelect.style.borderColor = 'var(--c-red)';
-                    setTimeout(() => formSelect.style.borderColor = '', 1000);
-                }
+        // Asegurar siempre formato coherente al idioma inicial
+        stats.forEach((stat) => {
+            const target = parseInt(stat.getAttribute('data-target') || '', 10);
+            const suffix = stat.getAttribute('data-suffix') || '';
+            const numberEl = stat.querySelector('.fs-stat__number');
+            if (numberEl && !Number.isNaN(target)) {
+                numberEl.textContent = formatVal(target, suffix);
             }
         });
-    });
-}
 
-/**
- * Maneja el envío del formulario usando Fetch API
- * para evitar redirecciones y dar feedback visual.
- */
-function initFormHandling() {
-    const form = document.getElementById('sponsor-contact-form');
-    const successMsg = document.getElementById('form-success');
-    const submitBtn = document.getElementById('form-submit-btn');
+        if (prefersReducedMotion()) return;
 
-    if (!form || !successMsg || !submitBtn) return;
+        let hasAnimated = false;
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
+        const animateCounters = () => {
+            if (hasAnimated) return;
+            hasAnimated = true;
 
-        // Check validation
-        if (!form.checkValidity()) {
-            form.reportValidity();
-            return;
+            stats.forEach((stat) => {
+                const target = parseInt(stat.getAttribute('data-target') || '', 10);
+                const suffix = stat.getAttribute('data-suffix') || '';
+                const numberEl = stat.querySelector('.fs-stat__number');
+                if (!numberEl || Number.isNaN(target)) return;
+
+                const duration = 900;
+                const startTime = performance.now();
+
+                const step = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+                    const current = Math.round(target * eased);
+                    numberEl.textContent = formatVal(current, suffix);
+
+                    if (progress < 1) {
+                        requestAnimationFrame(step);
+                    } else {
+                        numberEl.textContent = formatVal(target, suffix);
+                    }
+                };
+
+                requestAnimationFrame(step);
+            });
+        };
+
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    if (entries.some((entry) => entry.isIntersecting)) {
+                        animateCounters();
+                        observer.disconnect();
+                    }
+                },
+                { threshold: 0.35 }
+            );
+            observer.observe(statsRow);
         }
+    }
 
-        const formData = new FormData(form);
-        const originalText = submitBtn.innerHTML;
-        const currentLang = document.documentElement.lang || 'es';
-        const sendingText = currentLang === 'en' ? 'Sending...' : 'Enviando...';
+    /**
+     * Al hacer clic en "Contactar →" en una tarjeta de rango,
+     * preselecciona ese nivel en el formulario y enfoca el primer campo útil.
+     */
+    function initTierSelection() {
+        const tierCards = document.querySelectorAll('.fs-tier-col, .fs-tier-card');
+        const formSelect = document.getElementById('rango');
+        const formSection = document.getElementById('contacto') || document.getElementById('contact');
+        const firstEmptyCandidate = ['empresa', 'nombre', 'email'];
 
-        submitBtn.innerHTML = `<span class="fs-form__submit-text">${sendingText}</span> <i data-lucide="loader" class="spin"></i>`;
-        submitBtn.disabled = true;
-        
-        // Re-init lucide icons for the spinner if it exists
-        if (window.lucide) {
-            lucide.createIcons();
-        }
+        if (!formSelect) return;
 
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
+        tierCards.forEach((card) => {
+            const btn = card.querySelector('.fs-tier-col__cta, .fs-tier-card__cta');
+            if (!btn) return;
+
+            btn.addEventListener('click', (e) => {
+                const rawTier = (card.getAttribute('data-tier') || '').trim().toLowerCase();
+                const normalized = TIER_ALIASES[rawTier] || rawTier;
+
+                if (normalized && ALLOWED_TIERS.has(normalized)) {
+                    const option = Array.from(formSelect.options).find(
+                        (opt) => opt.value.toLowerCase() === normalized
+                    );
+                    if (option) {
+                        formSelect.value = option.value;
+                        clearFieldError(formSelect);
+                        formSelect.classList.add('is-highlighted');
+                        window.setTimeout(() => formSelect.classList.remove('is-highlighted'), 1400);
+                    }
+                }
+
+                if (formSection) {
+                    e.preventDefault();
+                    formSection.scrollIntoView({
+                        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                        block: 'start'
+                    });
+
+                    const focusTarget = firstEmptyCandidate
+                        .map((id) => document.getElementById(id))
+                        .find((el) => el && !el.value.trim()) || formSelect;
+
+                    window.setTimeout(
+                        () => focusTarget.focus({ preventScroll: true }),
+                        prefersReducedMotion() ? 0 : 420
+                    );
                 }
             });
+        });
+    }
 
-            if (response.ok) {
+    function setFieldError(field, message) {
+        if (!field) return false;
+        const errEl = document.getElementById('err-' + field.id);
+        field.setAttribute('aria-invalid', 'true');
+        if (errEl) {
+            errEl.textContent = message;
+            errEl.classList.add('is-visible');
+        }
+        return false;
+    }
+
+    function clearFieldError(field) {
+        if (!field) return true;
+        const errEl = document.getElementById('err-' + field.id);
+        field.removeAttribute('aria-invalid');
+        if (errEl) {
+            errEl.textContent = '';
+            errEl.classList.remove('is-visible');
+        }
+        return true;
+    }
+
+    function validateField(field) {
+        if (!field) return true;
+        const val = field.value.trim();
+
+        switch (field.id) {
+            case 'empresa':
+                if (!val) return setFieldError(field, t('empresaRequired'));
+                if (val.length > 120) return setFieldError(field, t('empresaMax'));
+                return clearFieldError(field);
+            case 'nombre':
+                if (!val) return setFieldError(field, t('nombreRequired'));
+                if (val.length > 120) return setFieldError(field, t('nombreMax'));
+                return clearFieldError(field);
+            case 'email':
+                if (!val) return setFieldError(field, t('emailRequired'));
+                if (val.length > 160 || !EMAIL_REGEX.test(val)) return setFieldError(field, t('emailInvalid'));
+                return clearFieldError(field);
+            case 'telefono':
+                if (val && !PHONE_REGEX.test(val)) return setFieldError(field, t('telefonoInvalid'));
+                return clearFieldError(field);
+            case 'rango':
+                if (!val) return setFieldError(field, t('rangoRequired'));
+                if (!ALLOWED_TIERS.has(val)) return setFieldError(field, t('rangoInvalid'));
+                return clearFieldError(field);
+            case 'mensaje':
+                if (val.length > 2000) return setFieldError(field, t('mensajeMax'));
+                return clearFieldError(field);
+            default:
+                return true;
+        }
+    }
+
+    function showFormError(banner, textEl, message) {
+        if (!banner || !textEl) return;
+        textEl.textContent = message;
+        banner.removeAttribute('hidden');
+    }
+
+    function hideFormError(banner, textEl) {
+        if (!banner || !textEl) return;
+        textEl.textContent = '';
+        banner.setAttribute('hidden', '');
+    }
+
+    /**
+     * Valida y envía el formulario de contacto vía Fetch API a Formspree
+     * sin innerHTML ni window.alert().
+     */
+    function initFormHandling() {
+        const form = document.getElementById('sponsor-contact-form');
+        const successMsg = document.getElementById('form-success');
+        const submitBtn = document.getElementById('form-submit-btn');
+        const submitText = submitBtn ? submitBtn.querySelector('.fs-form__submit-text') : null;
+        const formErrorBanner = document.getElementById('form-error');
+        const formErrorText = document.getElementById('form-error-text');
+
+        if (!form || !successMsg || !submitBtn) return;
+
+        const fieldIds = ['empresa', 'nombre', 'email', 'telefono', 'rango', 'mensaje'];
+        const fields = fieldIds.map((id) => document.getElementById(id)).filter(Boolean);
+
+        // Validación dinámica inline (entering-data.md › Best practices)
+        fields.forEach((field) => {
+            field.addEventListener('blur', () => {
+                validateField(field);
+            });
+            field.addEventListener('input', () => {
+                if (field.getAttribute('aria-invalid') === 'true') {
+                    validateField(field);
+                }
+            });
+            if (field.tagName === 'SELECT') {
+                field.addEventListener('change', () => validateField(field));
+            }
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideFormError(formErrorBanner, formErrorText);
+
+            // Comprobar honeypot anti-spam
+            const gotcha = form.querySelector('input[name="_gotcha"]');
+            if (gotcha && gotcha.value.trim() !== '') {
                 form.style.display = 'none';
                 successMsg.removeAttribute('hidden');
-                
-                // Track conversion si GA está presente
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'generate_lead', {
-                        'event_category': 'Sponsorship',
-                        'event_label': formData.get('rango')
-                    });
-                }
-            } else {
-                throw new Error('Formspree returned error');
+                return;
             }
-        } catch (error) {
-            console.error('Error submitting form:', error);
-            alert(currentLang === 'en' 
-                ? 'There was an error sending the message. Please try again later.' 
-                : 'Hubo un error al enviar el mensaje. Por favor, inténtalo más tarde.');
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-        }
-    });
-}
+
+            // Validar todos los campos
+            let firstInvalid = null;
+            fields.forEach((field) => {
+                const ok = validateField(field);
+                if (!ok && !firstInvalid) firstInvalid = field;
+            });
+
+            if (firstInvalid) {
+                firstInvalid.focus();
+                return;
+            }
+
+            // Evitar envíos repetidos rápidos
+            const now = Date.now();
+            if (now - lastSubmitAt < SUBMIT_COOLDOWN_MS) {
+                showFormError(formErrorBanner, formErrorText, t('cooldown'));
+                return;
+            }
+
+            // Verificar allowlist del endpoint Formspree
+            const actionUrl = String(form.getAttribute('action') || '').trim();
+            if (!actionUrl.startsWith(FORMSPREE_PREFIX)) {
+                showFormError(formErrorBanner, formErrorText, t('formActionError'));
+                return;
+            }
+
+            // Construir FormData saneado (sin CR/LF en cabeceras/campos de una línea)
+            const payload = new FormData();
+            payload.append('empresa', stripHeaderBreaks(document.getElementById('empresa').value));
+            payload.append('nombre', stripHeaderBreaks(document.getElementById('nombre').value));
+            payload.append('email', stripHeaderBreaks(document.getElementById('email').value));
+            payload.append('telefono', stripHeaderBreaks(document.getElementById('telefono').value));
+            payload.append('rango', stripHeaderBreaks(document.getElementById('rango').value));
+            payload.append('mensaje', String(document.getElementById('mensaje').value || '').trim().slice(0, 2000));
+
+            const subjectInput = form.querySelector('input[name="_subject"]');
+            if (subjectInput) {
+                payload.append('_subject', stripHeaderBreaks(subjectInput.value));
+            }
+            payload.append('_gotcha', '');
+
+            if (submitText) submitText.textContent = t('sending');
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(actionUrl, {
+                    method: 'POST',
+                    body: payload,
+                    headers: { Accept: 'application/json' }
+                });
+
+                if (response.ok) {
+                    lastSubmitAt = Date.now();
+                    form.style.display = 'none';
+                    successMsg.removeAttribute('hidden');
+
+                    if (typeof gtag === 'function') {
+                        gtag('event', 'generate_lead', {
+                            event_category: 'Sponsorship',
+                            event_label: payload.get('rango')
+                        });
+                    }
+                } else {
+                    throw new Error('Formspree returned HTTP ' + response.status);
+                }
+            } catch (error) {
+                console.error('Error submitting sponsorship form:', error);
+                showFormError(formErrorBanner, formErrorText, t('networkError'));
+                if (submitText) submitText.textContent = t('send');
+                submitBtn.disabled = false;
+            }
+        });
+    }
+})();

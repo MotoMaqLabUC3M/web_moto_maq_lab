@@ -62,7 +62,7 @@ function createSectionHTML(section) {
     return `
         <section class="section-container">
             <div class="section-title">
-                <h2>${section.title}</h2>
+                <h2>${sanitize(section.title)}</h2>
             </div>
             <div class="team-row">
                 ${membersHTML}
