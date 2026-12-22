@@ -25,6 +25,7 @@ Se ejecutará desde la raíz del proyecto y sobrescribirá sitemap.xml.
 
 import json
 import os
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
@@ -32,6 +33,11 @@ from urllib.parse import quote
 
 DOMAIN = "https://motomaqlabuc3m.es"
 ROOT = Path(__file__).resolve().parent.parent
+SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+IMAGE_NS = "http://www.google.com/schemas/sitemap-image/1.1"
+
+ET.register_namespace("", SITEMAP_NS)
+ET.register_namespace("image", IMAGE_NS)
 
 
 def get_last_modified(file_path: Path) -> str:
@@ -67,31 +73,47 @@ def lastmod_for_item(item: dict, json_fallback: str) -> str:
     return json_fallback
 
 
-def image_entry(loc: str, caption: str, title: str = "") -> str:
-    """Genera un bloque <image:image> para el Image Sitemap."""
-    title_tag = f"\n      <image:title>{title}</image:title>" if title else ""
-    return (
-        f"    <image:image>\n"
-        f"      <image:loc>{loc}</image:loc>\n"
-        f"      <image:caption>{caption}</image:caption>"
-        f"{title_tag}\n"
-        f"    </image:image>"
-    )
+def build_image_element(loc: str, caption: str, title: str = "") -> ET.Element:
+    """Genera un elemento <image:image> escapado de forma segura mediante ElementTree."""
+    img_el = ET.Element(f"{{{IMAGE_NS}}}image")
+    loc_el = ET.SubElement(img_el, f"{{{IMAGE_NS}}}loc")
+    loc_el.text = loc
+    caption_el = ET.SubElement(img_el, f"{{{IMAGE_NS}}}caption")
+    caption_el.text = caption
+    if title:
+        title_el = ET.SubElement(img_el, f"{{{IMAGE_NS}}}title")
+        title_el.text = title
+    return img_el
 
 
-def url_entry(loc: str, lastmod: str, changefreq: str, priority: str,
-              images=None) -> str:
-    """Genera un bloque <url> con soporte opcional de Image Sitemap."""
-    img_block = "\n" + "\n".join(images) if images else ""
-    return (
-        f"  <url>\n"
-        f"    <loc>{loc}</loc>\n"
-        f"    <lastmod>{lastmod}</lastmod>\n"
-        f"    <changefreq>{changefreq}</changefreq>\n"
-        f"    <priority>{priority}</priority>"
-        f"{img_block}\n"
-        f"  </url>"
-    )
+def build_url_element(
+    loc: str,
+    lastmod: str,
+    changefreq: str,
+    priority: str,
+    images: Optional[list[ET.Element]] = None,
+) -> ET.Element:
+    """Genera un elemento <url> escapado de forma segura mediante ElementTree."""
+    url_el = ET.Element(f"{{{SITEMAP_NS}}}url")
+    ET.SubElement(url_el, f"{{{SITEMAP_NS}}}loc").text = loc
+    ET.SubElement(url_el, f"{{{SITEMAP_NS}}}lastmod").text = lastmod
+    ET.SubElement(url_el, f"{{{SITEMAP_NS}}}changefreq").text = changefreq
+    ET.SubElement(url_el, f"{{{SITEMAP_NS}}}priority").text = priority
+    if images:
+        for img_el in images:
+            url_el.append(img_el)
+    return url_el
+
+
+def asset_url(rel_path: str) -> str:
+    """Construye una URL pública absoluta codificando espacios y caracteres especiales."""
+    clean = str(rel_path or "").lstrip("/")
+    return f"{DOMAIN}/{quote(clean, safe='/%:@-._~')}"
+
+
+# Alias de compatibilidad para posibles pruebas externas
+image_entry = build_image_element
+url_entry = build_url_element
 
 
 # ── Imagen hero representativa de cada página principal ──────────────
@@ -183,6 +205,8 @@ MAIN_PAGES = [
     {"file": "blog-en.html", "loc": "/blog-en.html", "changefreq": "weekly", "priority": "0.8"},
     {"file": "motostudent.html", "loc": "/motostudent.html", "changefreq": "monthly", "priority": "0.8"},
     {"file": "motostudent-en.html", "loc": "/motostudent-en.html", "changefreq": "monthly", "priority": "0.8"},
+    {"file": "privacidad.html", "loc": "/privacidad.html", "changefreq": "yearly", "priority": "0.3"},
+    {"file": "privacy.html", "loc": "/privacy.html", "changefreq": "yearly", "priority": "0.3"},
 ]
 
 
@@ -196,8 +220,8 @@ def build_team_images(json_path: str) -> list:
     images = []
 
     # Hero de la página de equipo (foto grupal)
-    images.append(image_entry(
-        f"{DOMAIN}/assets/img/hero/equipo.webp",
+    images.append(build_image_element(
+        asset_url("assets/img/hero/equipo.webp"),
         "Equipo completo MOTO-MAQLAB-UC3M — ingenieros y estudiantes MotoStudent UC3M"
     ))
 
@@ -214,8 +238,8 @@ def build_team_images(json_path: str) -> list:
             role = member.get("role", "")
             caption = f"Foto de {name}, {role} en MOTO-MAQLAB-UC3M"
             title = f"{name} — {role} | MOTO-MAQLAB-UC3M"
-            images.append(image_entry(
-                f"{DOMAIN}/{img_path}",
+            images.append(build_image_element(
+                asset_url(img_path),
                 caption,
                 title
             ))
@@ -240,9 +264,9 @@ def main():
             images = build_team_images("assets/data/equipo-en.json")
         elif page["file"] in PAGE_HERO_IMAGES:
             img_url, caption = PAGE_HERO_IMAGES[page["file"]]
-            images.append(image_entry(f"{DOMAIN}/{img_url}", caption))
+            images.append(build_image_element(asset_url(img_url), caption))
 
-        main_entries.append(url_entry(
+        main_entries.append(build_url_element(
             f'{DOMAIN}{page["loc"]}', lastmod,
             page["changefreq"], page["priority"],
             images if images else None
@@ -261,20 +285,20 @@ def main():
                         logo = sponsor.get("logo", "")
                         name = sponsor.get("name", "")
                         if logo:
-                            sponsor_images.append(image_entry(
-                                f"{DOMAIN}/{logo}",
+                            sponsor_images.append(build_image_element(
+                                asset_url(logo),
                                 f"Logo de {name}, patrocinador de MOTO-MAQLAB-UC3M",
                                 f"{name} — Patrocinador MOTO-MAQLAB-UC3M"
                             ))
                         # Primera foto de galería si existe
                         galeria = sponsor.get("galeria", [])
                         if galeria:
-                            sponsor_images.append(image_entry(
-                                f"{DOMAIN}/{galeria[0]}",
+                            sponsor_images.append(build_image_element(
+                                asset_url(galeria[0]),
                                 f"{name} colaborando con MOTO-MAQLAB-UC3M en MotoStudent"
                             ))
-                        pat_entries.append(url_entry(
-                            f"{DOMAIN}/{sponsor['dedicatedPage']}",
+                        pat_entries.append(build_url_element(
+                            asset_url(sponsor["dedicatedPage"]),
                             pat_lastmod, "monthly", "0.8",
                             sponsor_images if sponsor_images else None
                         ))
@@ -290,11 +314,11 @@ def main():
         img = evento.get("imagen") or evento.get("image")
         if img:
             titulo = evento.get("titulo", evento.get("title", f"Evento {eid}"))
-            evt_images = [image_entry(
-                f"{DOMAIN}/{img}",
+            evt_images = [build_image_element(
+                asset_url(img),
                 f"{titulo} — MOTO-MAQLAB-UC3M"
             )]
-        evt_entries.append(url_entry(
+        evt_entries.append(build_url_element(
             f"{DOMAIN}/evento-{quote(eid)}.html",
             lastmod_for_item(evento, evt_lastmod), "monthly", "0.6",
             evt_images
@@ -315,11 +339,11 @@ def main():
         img = post.get("imagen") or post.get("image") or post.get("thumbnail")
         if img:
             titulo = post.get("titulo", post.get("title", f"Artículo {pid}"))
-            post_images = [image_entry(
-                f"{DOMAIN}/{img}",
+            post_images = [build_image_element(
+                asset_url(img),
                 f"{titulo} — MOTO-MAQLAB-UC3M"
             )]
-        blog_entries.append(url_entry(
+        blog_entries.append(build_url_element(
             f"{DOMAIN}/noticia-{quote(pid)}.html",
             lastmod_for_item(post, blog_lastmod), "monthly", "0.6",
             post_images
@@ -339,45 +363,40 @@ def main():
         img = post.get("imagen") or post.get("image") or post.get("thumbnail")
         if img:
             titulo = post.get("titulo", post.get("title", f"Article {pid}"))
-            post_images = [image_entry(
-                f"{DOMAIN}/{img}",
+            post_images = [build_image_element(
+                asset_url(img),
                 f"{titulo} — MOTO-MAQLAB-UC3M"
             )]
-        blog_entries.append(url_entry(
+        blog_entries.append(build_url_element(
             f"{DOMAIN}/news-{quote(pid)}.html",
             lastmod_for_item(post, blog_en_lastmod), "monthly", "0.6",
             post_images
         ))
 
-    # ── Generar XML ──────────────────────────────────────────────────
+    # ── Generar XML seguro con ElementTree ───────────────────────────
     now = datetime.now(tz=timezone.utc).isoformat()
     total = len(main_entries) + len(pat_entries) + len(evt_entries) + len(blog_entries)
 
-    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+    urlset = ET.Element(f"{{{SITEMAP_NS}}}urlset")
+    urlset.append(ET.Comment(" Generado automáticamente por scripts/generate_sitemap.py "))
+    urlset.append(ET.Comment(f" Última generación: {now} "))
 
-  <!-- Generado automáticamente por scripts/generate_sitemap.py -->
-  <!-- Última generación: {now} -->
+    for label, group in (
+        (" Páginas principales ", main_entries),
+        (" Detalle de patrocinadores ", pat_entries),
+        (" Detalle de eventos ", evt_entries),
+        (" Detalle de blog (ES + EN) ", blog_entries),
+    ):
+        urlset.append(ET.Comment(label))
+        for elem in group:
+            urlset.append(elem)
 
-  <!-- Páginas principales -->
-{chr(10).join(main_entries)}
-
-  <!-- Detalle de patrocinadores -->
-{chr(10).join(pat_entries)}
-
-  <!-- Detalle de eventos -->
-{chr(10).join(evt_entries)}
-
-  <!-- Detalle de blog (ES + EN) -->
-{chr(10).join(blog_entries)}
-
-</urlset>
-"""
+    ET.indent(urlset, space="  ")
+    xml_bytes = ET.tostring(urlset, encoding="utf-8", xml_declaration=True)
 
     out_path = ROOT / "sitemap.xml"
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(xml)
+    with open(out_path, "wb") as f:
+        f.write(xml_bytes + b"\n")
 
     print(f"[OK] sitemap.xml generado con {total} URLs")
     print(f"   Páginas principales: {len(main_entries)}")

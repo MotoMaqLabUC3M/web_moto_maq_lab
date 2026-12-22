@@ -4,58 +4,60 @@ on:
   push:
     branches: ["main"]
 
-  # Allows you to run this workflow manually from the Actions tab
+  # Permite ejecución manual; el trabajo de publicación solo despliega desde main
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+# Permisos globales vacíos: cada trabajo solicita solo el mínimo imprescindible
+permissions: {}
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
+    name: Build and verify public artifact
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - name: Checkout
+      - name: Checkout repository (no persisted credentials)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38  # v5.4.0
         with:
           python-version: '3.x'
 
-      - name: Generate sitemap and detail pages
+      - name: Generate HTML and sitemap in isolated Python mode
         run: |
-          python3 scripts/generate_team_html.py
-          python3 scripts/generate_sitemap.py
-          python3 scripts/generate_detail_pages.py
+          python3 -I scripts/generate_team_html.py
+          python3 -I scripts/generate_detail_pages.py
+          python3 -I scripts/generate_sitemap.py
 
-      - name: Setup Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
-
-      - name: Clean up internal and dev files before deploy
+      - name: Assemble and verify clean _site artifact from allowlist
         run: |
-          rm -rf .git .github scripts node_modules .vscode
-          rm -f package.json package-lock.json
-          rm -f creador_eventos.html creador_noticias.html
-          rm -f .gitignore
+          python3 -I scripts/build_site.py
 
-      - name: Upload artifact
+      - name: Upload verified Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1
         with:
-          # Upload production assets only
-          path: '.'
+          path: '_site'
 
+  deploy:
+    name: Deploy verified artifact to GitHub Pages
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4.0.5

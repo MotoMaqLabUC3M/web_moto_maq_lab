@@ -1,14 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-
+<?xml version='1.0' encoding='utf-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <!-- Generado automáticamente por scripts/generate_sitemap.py -->
-  <!-- Última generación: 2026-11-08T08:44:58.889508+00:00 -->
-
+  <!-- Última generación: 2026-12-22T12:16:25.031585+00:00 -->
   <!-- Páginas principales -->
   <url>
     <loc>https://motomaqlabuc3m.es/</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -18,7 +15,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/index-en.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -28,7 +25,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sobre-nosotros.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -38,7 +35,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/about-us.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -48,7 +45,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/equipo.html</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -303,7 +300,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/team.html</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -558,7 +555,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/patrocinadores.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -568,7 +565,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sponsors.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -577,8 +574,28 @@
     </image:image>
   </url>
   <url>
+    <loc>https://motomaqlabuc3m.es/para-patrocinadores.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://motomaqlabuc3m.es/assets/img/hero/para-patrocinadores.webp</image:loc>
+      <image:caption>Colabora con MOTO-MAQLAB-UC3M como patrocinador — rangos Bronce, Plata, Oro y Platino</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://motomaqlabuc3m.es/for-sponsors.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://motomaqlabuc3m.es/assets/img/hero/para-patrocinadores.webp</image:loc>
+      <image:caption>Become a MOTO-MAQLAB-UC3M sponsor — Bronze, Silver, Gold and Platinum tiers</image:caption>
+    </image:image>
+  </url>
+  <url>
     <loc>https://motomaqlabuc3m.es/eventos.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -588,7 +605,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/events.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -598,7 +615,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/blog.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -608,7 +625,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/blog-en.html</loc>
-    <lastmod>2026-10-17</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -618,7 +635,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/motostudent.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -628,7 +645,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/motostudent-en.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -636,11 +653,22 @@
       <image:caption>MOTO-MAQLAB-UC3M prototype at FIM MotorLand Aragón Circuit — MotoStudent</image:caption>
     </image:image>
   </url>
-
+  <url>
+    <loc>https://motomaqlabuc3m.es/privacidad.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://motomaqlabuc3m.es/privacy.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
   <!-- Detalle de patrocinadores -->
   <url>
     <loc>https://motomaqlabuc3m.es/patrocinador-maqlab.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -655,7 +683,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/patrocinador-altair.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -666,7 +694,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/patrocinador-addyx.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -675,13 +703,13 @@
       <image:title>ADDYX — Patrocinador MOTO-MAQLAB-UC3M</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://motomaqlabuc3m.es/assets/img/patrocinios/addyx/laminado 1.webp</image:loc>
+      <image:loc>https://motomaqlabuc3m.es/assets/img/patrocinios/addyx/laminado%201.webp</image:loc>
       <image:caption>ADDYX colaborando con MOTO-MAQLAB-UC3M en MotoStudent</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/patrocinador-UC3M.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -696,7 +724,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/patrocinador-retamal.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -707,7 +735,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sponsor-maqlab.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -722,7 +750,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sponsor-altair.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -733,7 +761,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sponsor-addyx.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -742,13 +770,13 @@
       <image:title>ADDYX — Patrocinador MOTO-MAQLAB-UC3M</image:title>
     </image:image>
     <image:image>
-      <image:loc>https://motomaqlabuc3m.es/assets/img/patrocinios/addyx/laminado 1.webp</image:loc>
+      <image:loc>https://motomaqlabuc3m.es/assets/img/patrocinios/addyx/laminado%201.webp</image:loc>
       <image:caption>ADDYX colaborando con MOTO-MAQLAB-UC3M en MotoStudent</image:caption>
     </image:image>
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sponsor-UC3M.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -763,7 +791,7 @@
   </url>
   <url>
     <loc>https://motomaqlabuc3m.es/sponsor-retamal.html</loc>
-    <lastmod>2026-10-31</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
@@ -772,10 +800,7 @@
       <image:title>RETAMAL — Patrocinador MOTO-MAQLAB-UC3M</image:title>
     </image:image>
   </url>
-
   <!-- Detalle de eventos -->
-
-
   <!-- Detalle de blog (ES + EN) -->
   <url>
     <loc>https://motomaqlabuc3m.es/noticia-moto-maqlab-uc3m-participa-en-una-jornada-de-diseo-electrnico-impartida-por-wrth-elektronik.html</loc>
@@ -797,5 +822,4 @@
       <image:caption>Moto Maqlab UC3M participates in an electronic design workshop led by Würth Elektronik — MOTO-MAQLAB-UC3M</image:caption>
     </image:image>
   </url>
-
 </urlset>

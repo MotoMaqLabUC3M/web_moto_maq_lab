@@ -812,12 +812,113 @@ body.fs-page {
 }
 
 .fs-page .fs-form__privacy {
-    margin-top: 1.15rem;
-    font-size: 0.8125rem;
-    color: var(--ps-label-2);
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ps-line);
+    font-size: 0.78rem;
+    color: var(--ps-placeholder);
     opacity: 1;
-    line-height: 1.5;
+    line-height: 1.55;
     text-align: left;
+}
+
+.fs-page .fs-form__privacy-lead {
+    margin: 0;
+}
+
+.fs-page .fs-form__privacy strong {
+    color: var(--ps-label-2);
+    font-weight: 600;
+}
+
+.fs-page .fs-form__privacy a {
+    color: var(--ps-label-2);
+    text-decoration: underline;
+    text-decoration-color: rgba(235, 235, 245, 0.35);
+    text-underline-offset: 2px;
+    transition: color var(--ps-dur) var(--ps-ease),
+                text-decoration-color var(--ps-dur) var(--ps-ease);
+}
+
+.fs-page .fs-form__privacy a:hover {
+    color: var(--ps-label);
+    text-decoration-color: var(--ps-red-text);
+}
+
+.fs-page .fs-privacy-details {
+    margin-top: 0.65rem;
+}
+
+.fs-page .fs-privacy-details__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ps-label-2);
+    user-select: none;
+    transition: color var(--ps-dur) var(--ps-ease);
+}
+
+.fs-page .fs-privacy-details__summary::-webkit-details-marker {
+    display: none;
+}
+
+.fs-page .fs-privacy-details__summary::before {
+    content: "";
+    width: 0.42rem;
+    height: 0.42rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--ps-dur) var(--ps-ease);
+    margin-top: -1px;
+}
+
+.fs-page .fs-privacy-details[open] .fs-privacy-details__summary::before {
+    transform: rotate(45deg);
+    margin-top: -3px;
+}
+
+.fs-page .fs-privacy-details__summary:hover {
+    color: var(--ps-label);
+}
+
+.fs-page .fs-privacy-grid {
+    margin: 0.75rem 0 0;
+    padding: 0.85rem 1rem;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid var(--ps-line);
+    display: grid;
+    grid-template-columns: 6.75rem minmax(0, 1fr);
+    gap: 0.45rem 0.9rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.fs-page .fs-privacy-grid dt {
+    color: var(--ps-label);
+    font-weight: 600;
+}
+
+.fs-page .fs-privacy-grid dd {
+    margin: 0;
+    color: var(--ps-label-2);
+}
+
+@media (max-width: 520px) {
+    .fs-page .fs-privacy-grid {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+    }
+
+    .fs-page .fs-privacy-grid dd {
+        margin-bottom: 0.45rem;
+    }
 }
 
 .fs-page .fs-form-success {

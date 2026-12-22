@@ -1,0 +1,14 @@
+# Revisión obligatoria para archivos sensibles de despliegue, automatización,
+# configuración del editor, dependencias y formularios públicos.
+
+/.github/                 @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/scripts/                 @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/.vscode/                 @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/.gitignore               @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/package.json             @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/package-lock.json        @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/para-patrocinadores.html @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/for-sponsors.html        @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/privacidad.html          @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/privacy.html             @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon
+/assets/js/forSponsors.js @mingusuni @JesusGalan8 @Cobraz-07 @miguellozanon

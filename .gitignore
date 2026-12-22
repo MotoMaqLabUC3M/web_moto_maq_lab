@@ -1,22 +1,24 @@
 # Dependencias
 node_modules/
 
+# Artefacto de compilación estática (GitHub Pages)
+_site/
+
 # Archivos de SO
 .DS_Store
 Thumbs.db
+nul
 
-# Entornos virtuales de python (si usas scripts)
+# Entornos virtuales de Python y cachés
 venv/
 __pycache__/
+*.pyc
 
-# Archivos temporales de desarrollo
-branch_structure.json
-temp_auto_push.bat
-temp_interactive_push.bat
-nul
+# Secretos y claves locales (nunca versionar)
+.env
+.env.*
+!.env.example
+.ssh/
+
+# Miniaturas temporales de desarrollo
 *_thumb.png
-
-# Reglas de seguridad
-*.fml
-.gitignore
-config.bat

@@ -34,6 +34,7 @@ window.sanitize = function(str) {
         'blog.html': 'blog-en.html',
         'patrocinadores.html': 'sponsors.html',
         'para-patrocinadores.html': 'for-sponsors.html',
+        'privacidad.html': 'privacy.html',
         'patrocinador-UC3M.html': 'sponsor-UC3M.html',
         'patrocinador-addyx.html': 'sponsor-addyx.html',
         'patrocinador-altair.html': 'sponsor-altair.html',
@@ -94,6 +95,9 @@ window.sanitize = function(str) {
 
             if (window.lucide) {
                 initIcons();
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', initIcons);
+                }
             } else {
                 const existingScript = document.querySelector('script[src*="lucide"]');
                 if (existingScript) {

@@ -5,7 +5,7 @@
     <meta charset="UTF-8" />
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; frame-src 'self' https:; connect-src 'self' https:;">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; frame-src 'self' https://maps.google.com https://www.google.com https://translate.google.com; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://analytics.google.com https://translate.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/x-icon" href="https://motomaqlabuc3m.es/favicon.ico">
     <title>Media y Prensa | MOTO-MAQLAB-UC3M</title>
@@ -13,7 +13,7 @@
     
     <link rel="stylesheet" href="assets/css/global.css" />
     <link rel="stylesheet" href="assets/css/media.css" />
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.7.0/dist/umd/lucide.min.js" integrity="sha384-CykfT8/c0napBs4OEPBYSNzMhNhJUvjNEulxWZVAK+p2D3vEfYGg9zyOd8bzqyNO" crossorigin="anonymous"></script>
 </head>
 
 <body class="media-page">
@@ -65,7 +65,7 @@
         <section class="ig-section section-container" id="instagram">
             <div class="section-title section-title--center">
                 <h2>NUESTRO <span>INSTAGRAM</span></h2>
-                <p>Síguenos <a href="https://www.instagram.com/motomaqlabuc3m/" target="_blank" style="color: var(--c-red); font-weight: bold;">@motomaqlabuc3m</a> para no perderte nada</p>
+                <p>Síguenos <a href="https://www.instagram.com/motomaqlabuc3m/" target="_blank" rel="noopener noreferrer" style="color: var(--c-red); font-weight: bold;">@motomaqlabuc3m</a> para no perderte nada</p>
             </div>
             
             <div class="ig-grid" id="ig-grid">
@@ -82,12 +82,6 @@
     <script src="assets/js/heroAnimations.js"></script>
     <div id="google_translate_element" style="display:none;"></div>
     <script src="assets/js/translate.js"></script>
-    <script>
-        document.addEventListener('layoutReady', function () {
-            if (window.lucide) lucide.createIcons();
-        });
-        if (window.lucide) lucide.createIcons();
-    </script>
 </body>
 
 </html>

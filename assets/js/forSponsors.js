@@ -14,7 +14,7 @@
         gold: 'oro',
         platinum: 'platino'
     };
-    const FORMSPREE_PREFIX = 'https://formspree.io/f/';
+    const APPROVED_FORMSPREE_ENDPOINT = 'https://formspree.io/f/mnpvoaqj';
     const EMAIL_REGEX = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
     const PHONE_REGEX = /^[+\d\s().-]{6,30}$/;
     const SUBMIT_COOLDOWN_MS = 10000;
@@ -310,6 +310,9 @@
 
         if (!form || !successMsg || !submitBtn) return;
 
+        // Desactivar validación nativa solo cuando JS está activo para mantener fallback HTML5
+        form.noValidate = true;
+
         const fieldIds = ['empresa', 'nombre', 'email', 'telefono', 'rango', 'mensaje'];
         const fields = fieldIds.map((id) => document.getElementById(id)).filter(Boolean);
 
@@ -352,25 +355,27 @@
                 return;
             }
 
-            // Validar Google reCAPTCHA v2 si el widget está presente
+            // Validar Google reCAPTCHA v2 de forma obligatoria (aunque falte el contenedor en el DOM)
             const captchaContainer = form.querySelector('.g-recaptcha');
-            let captchaToken = '';
-            if (captchaContainer) {
-                if (typeof window.grecaptcha === 'undefined' || typeof window.grecaptcha.getResponse !== 'function') {
-                    setCaptchaError(t('captchaUnavailable'));
-                    return;
-                }
-                captchaToken = String(window.grecaptcha.getResponse() || '').trim();
-                if (!captchaToken) {
-                    setCaptchaError(t('captchaRequired'));
-                    captchaContainer.scrollIntoView({
-                        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-                        block: 'center'
-                    });
-                    return;
-                }
-                clearCaptchaError();
+            if (
+                !captchaContainer ||
+                typeof window.grecaptcha === 'undefined' ||
+                typeof window.grecaptcha.getResponse !== 'function'
+            ) {
+                setCaptchaError(t('captchaUnavailable'));
+                showFormError(formErrorBanner, formErrorText, t('captchaUnavailable'));
+                return;
             }
+            const captchaToken = String(window.grecaptcha.getResponse() || '').trim();
+            if (!captchaToken) {
+                setCaptchaError(t('captchaRequired'));
+                captchaContainer.scrollIntoView({
+                    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                    block: 'center'
+                });
+                return;
+            }
+            clearCaptchaError();
 
             // Evitar envíos repetidos rápidos
             const now = Date.now();
@@ -379,9 +384,9 @@
                 return;
             }
 
-            // Verificar allowlist del endpoint Formspree
+            // Verificar coincidencia exacta con el destino aprobado de Formspree
             const actionUrl = String(form.getAttribute('action') || '').trim();
-            if (!actionUrl.startsWith(FORMSPREE_PREFIX)) {
+            if (actionUrl !== APPROVED_FORMSPREE_ENDPOINT) {
                 showFormError(formErrorBanner, formErrorText, t('formActionError'));
                 return;
             }
@@ -400,31 +405,24 @@
                 payload.append('_subject', stripHeaderBreaks(subjectInput.value));
             }
             payload.append('_gotcha', '');
-            if (captchaToken) {
-                payload.append('g-recaptcha-response', captchaToken);
-            }
+            payload.append('g-recaptcha-response', captchaToken);
 
             if (submitText) submitText.textContent = t('sending');
             submitBtn.disabled = true;
 
             try {
-                const response = await fetch(actionUrl, {
+                const response = await fetch(APPROVED_FORMSPREE_ENDPOINT, {
                     method: 'POST',
                     body: payload,
-                    headers: { Accept: 'application/json' }
+                    headers: { Accept: 'application/json' },
+                    redirect: 'error',
+                    credentials: 'omit'
                 });
 
-                if (response.ok) {
+                if (response.ok && !response.redirected) {
                     lastSubmitAt = Date.now();
                     form.style.display = 'none';
                     successMsg.removeAttribute('hidden');
-
-                    if (typeof gtag === 'function') {
-                        gtag('event', 'generate_lead', {
-                            event_category: 'Sponsorship',
-                            event_label: payload.get('rango')
-                        });
-                    }
                 } else {
                     throw new Error('Formspree returned HTTP ' + response.status);
                 }

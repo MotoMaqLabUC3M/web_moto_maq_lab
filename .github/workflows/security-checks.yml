@@ -1,0 +1,101 @@
+name: Security & Artifact Checks
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main", "para-patrocinadores"]
+
+permissions: {}
+
+jobs:
+  security-checks:
+    name: Verify repo hygiene, build allowlist & indicators
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository (read-only, no credentials persisted)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@42375524e23c412d93fb67b49958b491fce71c38  # v5.4.0
+        with:
+          python-version: '3.x'
+
+      - name: Check repository security indicators
+        run: |
+          python3 -I - <<'PY'
+          import pathlib, sys
+
+          root = pathlib.Path(".")
+          errors = []
+
+          forbidden_paths = [
+              ".vscode/tasks.json",
+              ".vscode/ini",
+              "scripts/utils",
+              "api.js",
+              ".env",
+          ]
+          for rel in forbidden_paths:
+              if (root / rel).exists():
+                  errors.append(f"Ruta prohibida presente en el repositorio: {rel}")
+
+          for path in root.rglob("*"):
+              if ".git" in path.parts or "_site" in path.parts or "node_modules" in path.parts:
+                  continue
+              if path.is_symlink():
+                  errors.append(f"Enlace simbólico detectado: {path}")
+              if path.is_file() and path.name.lower() == "api.js":
+                  errors.append(f"Archivo sospechoso api.js detectado: {path}")
+              if path.is_file() and path.name.startswith(".env") and path.name != ".env.example":
+                  errors.append(f"Archivo de entorno secreto en el repositorio: {path}")
+
+          if errors:
+              for e in errors:
+                  print(f"[ERROR] {e}", file=sys.stderr)
+              sys.exit(1)
+          print("[OK] Sin indicadores de compromiso ni archivos prohibidos en el árbol.")
+          PY
+
+      - name: Run generators and verify clean _site build
+        run: |
+          python3 -I scripts/generate_team_html.py
+          python3 -I scripts/generate_detail_pages.py
+          python3 -I scripts/generate_sitemap.py
+          python3 -I scripts/build_site.py
+
+      - name: Test XML escaping in generate_sitemap.py
+        run: |
+          python3 -I - <<'PY'
+          import importlib.util
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          spec = importlib.util.spec_from_file_location(
+              "generate_sitemap", Path("scripts/generate_sitemap.py").resolve()
+          )
+          mod = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(mod)
+
+          img = mod.build_image_element(
+              "https://motomaqlabuc3m.es/assets/img/prueba.webp",
+              "Diseño & Ingeniería — Competición UC3M <MS8>",
+              "Título con acentos: áéíóúñ & símbolos",
+          )
+          url = mod.build_url_element(
+              "https://motomaqlabuc3m.es/noticia-prueba.html?a=1&b=2",
+              "2026-12-22",
+              "monthly",
+              "0.6",
+              [img],
+          )
+          raw = ET.tostring(url, encoding="utf-8")
+          parsed = ET.fromstring(raw)
+          assert "&amp;" in raw.decode("utf-8"), "El carácter & no fue escapado en XML"
+          assert parsed.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc").text.endswith("?a=1&b=2")
+          print("[OK] Serialización y escape XML verificados con acentos y &.")
+          PY

@@ -20,6 +20,28 @@
             .replace(/'/g, '&#039;');
     }
 
+    function isSafeSlug(id) {
+        return typeof id === 'string' && /^[A-Za-z0-9._-]+$/.test(id);
+    }
+
+    function safeAssetUrl(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.includes('..') || /[\x00-\x1f"'<>\\]/.test(trimmed)) return '';
+        if (/^assets\/[A-Za-z0-9._/\- %()]+$/.test(trimmed)) {
+            return encodeURI(trimmed);
+        }
+        try {
+            var parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (e) {
+            return '';
+        }
+        return '';
+    }
+
     async function init() {
         const blogContainer = document.getElementById('blog-container');
         const newsletterContainer = document.getElementById('newsletter-container');
@@ -101,10 +123,10 @@
             var matchPdf = post.contenido ? post.contenido.match(/\[pdf:([^\]]+)\]/) : null;
             
             if (post.categoria && post.categoria.toLowerCase() === 'newsletter' && matchPdf) {
-                var candidatePdf = String(matchPdf[1]).trim();
-                if (/^(https?:\/\/|\/|assets\/)/i.test(candidatePdf) && !/^(javascript|data|vbscript):/i.test(candidatePdf)) {
+                var safePdf = safeAssetUrl(matchPdf[1]);
+                if (safePdf) {
                     isPdfDirect = true;
-                    pdfUrl = candidatePdf;
+                    pdfUrl = safePdf;
                 }
             }
 
@@ -112,8 +134,10 @@
                 link.href = pdfUrl;
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
+            } else if (isSafeSlug(post.id)) {
+                link.href = (isEnglish ? 'news-' : 'noticia-') + encodeURIComponent(post.id) + '.html';
             } else {
-                link.href = (isEnglish ? 'news-' : 'noticia-') + post.id + '.html';
+                link.href = isEnglish ? 'blog-en.html' : 'blog.html';
             }
             
             link.className = 'blog-card-link';
@@ -127,9 +151,10 @@
             var locale = isEnglish ? 'en-US' : 'es-ES';
             var fechaStr = fecha.toLocaleDateString(locale, opciones);
 
-            // Imagen de portada (safe, no inline onerror)
-            var imgHTML = post.imagen
-                ? '<div class="blog-card-img"><img src="' + sanitize(post.imagen) + '" alt="' + sanitize(post.titulo) + '" loading="lazy" /></div>'
+            // Imagen de portada (safe, allowlisted path, no inline onerror)
+            var safeImg = safeAssetUrl(post.imagen);
+            var imgHTML = safeImg
+                ? '<div class="blog-card-img"><img src="' + sanitize(safeImg) + '" alt="' + sanitize(post.titulo) + '" loading="lazy" /></div>'
                 : '';
 
             var fallbackHTML = '<div class="blog-card-img"><div class="newsletter-fallback"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><br>' + (isEnglish ? 'MOTO-MAQLAB-UC3M Magazine' : 'Revista MOTO-MAQLAB-UC3M') + '</div></div>';

@@ -21,6 +21,44 @@
             .replace(/'/g, '&#039;');
     }
 
+    function safeAssetUrl(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.includes('..') || /[\x00-\x1f"'<>\\()]/.test(trimmed.replace(/\(\d+\)/g, ''))) {
+            return '';
+        }
+        if (/^assets\/[A-Za-z0-9._/\- %()]+$/.test(trimmed)) {
+            return encodeURI(trimmed);
+        }
+        try {
+            var parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (e) {
+            return '';
+        }
+        return '';
+    }
+
+    function safeEditorialHref(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.includes('..') || /[\x00-\x1f\s"'<>\\]/.test(trimmed)) return '';
+        if (/^(\/(?!\/)|assets\/|[A-Za-z0-9._-]+\.html(?:[#?][A-Za-z0-9._/\-?#=&%]*)?$)/.test(trimmed)) {
+            return trimmed;
+        }
+        try {
+            var parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:') {
+                return parsed.href;
+            }
+        } catch (e) {
+            return '';
+        }
+        return '';
+    }
+
     async function init() {
         const container = document.getElementById('noticia-detalle');
         if (!container) return;
@@ -43,11 +81,11 @@
             // If someone lands here (e.g. via search engine), redirect to the PDF.
             var pdfMatch = post.contenido ? post.contenido.match(/\[pdf:([^\]]+)\]/) : null;
             if (post.categoria && post.categoria.toLowerCase() === 'newsletter' && pdfMatch) {
-                var pdfUrl = String(pdfMatch[1]).trim();
-                if (/^(https?:\/\/|\/|assets\/)/i.test(pdfUrl) && !/^javascript:/i.test(pdfUrl)) {
-                    window.location.replace(pdfUrl);
+                var safePdfUrl = safeAssetUrl(pdfMatch[1]);
+                if (safePdfUrl) {
+                    window.location.replace(safePdfUrl);
                 } else {
-                    console.warn('URL de PDF sospechosa o no válida:', pdfUrl);
+                    console.warn('URL de PDF sospechosa o no válida:', pdfMatch[1]);
                 }
                 return;
             }
@@ -83,13 +121,12 @@
     }
 
     function heroBgStyle(imagen) {
-        if (!imagen) return '';
-        var raw = String(imagen).trim();
-        if (/^(javascript|data|vbscript):/i.test(raw) || /[()"'\\<>]/.test(raw)) return '';
-        if (!raw.startsWith('/') && !/^https?:\/\//i.test(raw)) {
-            raw = '/' + raw;
+        var safeUrl = safeAssetUrl(imagen);
+        if (!safeUrl || /[()"'\\<>]/.test(safeUrl)) return '';
+        if (!safeUrl.startsWith('/') && !/^https:\/\//i.test(safeUrl)) {
+            safeUrl = '/' + safeUrl;
         }
-        return ' style="--ev-hero-bg:url(\'' + encodeURI(raw).replace(/'/g, '%27') + '\')"';
+        return ' style="--ev-hero-bg:url(\'' + safeUrl.replace(/'/g, '%27') + '\')"';
     }
 
     function render(container, post, equipoData) {
@@ -112,7 +149,7 @@
             var matchingAuthor = authorMatches.length > 0 ? authorMatches[0] : null;
 
             if (matchingAuthor) {
-                var imgSrc = matchingAuthor.image && matchingAuthor.image !== "" ? matchingAuthor.image : "assets/img/logos_uc3m/uc3m_logo_sin_fondo.png";
+                var imgSrc = safeAssetUrl(matchingAuthor.image) || "assets/img/logos_uc3m/uc3m_logo_sin_fondo.png";
                 authorHTML = `
                     <div class="blog-author-box">
                         <img src="${sanitize(imgSrc)}" alt="${sanitize(matchingAuthor.name)}" class="author-avatar" loading="lazy">
@@ -187,11 +224,11 @@
                 parts.push(sanitize(raw.substring(lastIndex, match.index)));
             }
             var linkText = sanitize(match[1]);
-            var linkUrl = match[2].trim();
-            if (/^(javascript|data|vbscript):/i.test(linkUrl) || /[\s"']/i.test(linkUrl)) {
+            var safeHref = safeEditorialHref(match[2]);
+            if (!safeHref) {
                 parts.push(linkText);
             } else {
-                parts.push('<a href="' + encodeURI(linkUrl) + '" target="_blank" rel="noopener noreferrer" class="blog-inline-a">' + linkText + '</a>');
+                parts.push('<a href="' + sanitize(safeHref) + '" target="_blank" rel="noopener noreferrer" class="blog-inline-a">' + linkText + '</a>');
             }
             lastIndex = regex.lastIndex;
         }
@@ -234,15 +271,15 @@
                 // Imagen inline: [img:ruta|alt text]
                 var matchImg = line.match(/^\[img:([^|]+)\|?([^\]]*)\]$/);
                 if (matchImg) {
-                    var rawSrc = matchImg[1].trim();
-                    if (!/^(javascript|data|vbscript):/i.test(rawSrc) && !rawSrc.includes('..')) {
+                    var safeImgSrc = safeAssetUrl(matchImg[1]);
+                    if (safeImgSrc) {
                         var alt = (matchImg[2] || '').trim();
                         if (!alt) {
                             alt = 'Ilustración del artículo — MOTO-MAQLAB-UC3M';
                         }
                         var safeAlt = sanitize(alt);
                         html += '<figure class="blog-inline-img">';
-                        html += '<img src="' + encodeURI(rawSrc) + '" alt="' + safeAlt + '" loading="lazy" />';
+                        html += '<img src="' + sanitize(safeImgSrc) + '" alt="' + safeAlt + '" loading="lazy" />';
                         if (alt) {
                             html += '<figcaption>' + safeAlt + '</figcaption>';
                         }
@@ -253,15 +290,15 @@
                 // PDF render: [pdf:ruta]
                 var matchPdf = line.match(/^\[pdf:([^\]]+)\]$/);
                 if (matchPdf) {
-                    var pdfUrl = matchPdf[1].trim();
-                    if (!/^(javascript|data|vbscript):/i.test(pdfUrl) && !pdfUrl.includes('..')) {
+                    var safePdfUrl = safeAssetUrl(matchPdf[1]);
+                    if (safePdfUrl) {
                         if (!inSection) {
                             html += '<section class="sp-text-block">';
                             inSection = true;
                         }
                         html += '<div class="pdf-viewer-block">';
-                        html += '<iframe src="' + encodeURI(pdfUrl) + '" class="pdf-viewer-frame" title="Documento PDF embebido"></iframe>';
-                        html += '<div class="pdf-viewer-actions"><a href="' + encodeURI(pdfUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primary pdf-viewer-open-tab">' + (isEnglish ? 'Open PDF in new tab' : 'Abrir PDF en otra pestaña') + '</a></div>';
+                        html += '<iframe src="' + sanitize(safePdfUrl) + '" class="pdf-viewer-frame" title="Documento PDF embebido"></iframe>';
+                        html += '<div class="pdf-viewer-actions"><a href="' + sanitize(safePdfUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn--primary pdf-viewer-open-tab">' + (isEnglish ? 'Open PDF in new tab' : 'Abrir PDF en otra pestaña') + '</a></div>';
                         html += '</div>';
                     }
                 }

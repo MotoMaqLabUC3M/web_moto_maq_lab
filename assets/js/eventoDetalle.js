@@ -13,6 +13,44 @@
             .replace(/'/g, '&#039;');
     }
 
+    function safeAssetUrl(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.includes('..') || /[\x00-\x1f"'<>\\()]/.test(trimmed.replace(/\(\d+\)/g, ''))) {
+            return '';
+        }
+        if (/^assets\/[A-Za-z0-9._/\- %()]+$/.test(trimmed)) {
+            return encodeURI(trimmed);
+        }
+        try {
+            var parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (e) {
+            return '';
+        }
+        return '';
+    }
+
+    function safeEditorialHref(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.includes('..') || /[\x00-\x1f\s"'<>\\]/.test(trimmed)) return '';
+        if (/^(\/(?!\/)|assets\/|[A-Za-z0-9._-]+\.html(?:[#?][A-Za-z0-9._/\-?#=&%]*)?$)/.test(trimmed)) {
+            return trimmed;
+        }
+        try {
+            var parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:' || parsed.protocol === 'mailto:') {
+                return parsed.href;
+            }
+        } catch (e) {
+            return '';
+        }
+        return '';
+    }
+
 
     const JSON_PATH = 'assets/data/eventos.json';
 
@@ -74,14 +112,11 @@
         }
 
         // Construir hero de la página dinámicamente
-        const heroImage = evento.imagen;
+        const heroImage = safeAssetUrl(evento.imagen);
         const heroClasses = heroImage ? 'ev-hero ev-hero--photo' : 'ev-hero ev-hero--solid-dark';
         let heroBgAttr = '';
-        if (heroImage) {
-            const rawImg = String(heroImage).trim();
-            if (!/^(javascript|data|vbscript):/i.test(rawImg) && !/[()"'\\<>]/.test(rawImg)) {
-                heroBgAttr = ` style="--ev-hero-bg:url('${encodeURI(rawImg).replace(/'/g, '%27')}')"`;
-            }
+        if (heroImage && !/[()"'\\<>]/.test(heroImage)) {
+            heroBgAttr = ` style="--ev-hero-bg:url('${heroImage.replace(/'/g, '%27')}')"`;
         }
 
         // Parse content
@@ -99,11 +134,11 @@
                 parts.push(sanitize(raw.substring(lastIndex, match.index)));
             }
             var linkText = sanitize(match[1]);
-            var linkUrl = match[2].trim();
-            if (/^(javascript|data|vbscript):/i.test(linkUrl) || /[\s"']/i.test(linkUrl)) {
+            var safeHref = safeEditorialHref(match[2]);
+            if (!safeHref) {
                 parts.push(linkText);
             } else {
-                parts.push('<a href="' + encodeURI(linkUrl) + '" target="_blank" rel="noopener noreferrer">' + linkText + '</a>');
+                parts.push('<a href="' + sanitize(safeHref) + '" target="_blank" rel="noopener noreferrer">' + linkText + '</a>');
             }
             lastIndex = regex.lastIndex;
         }
@@ -140,7 +175,8 @@
         }
     }).join('');
 
-    container.innerHTML = `
+        const safeDetailImg = safeAssetUrl(evento.imagenDetalle);
+        container.innerHTML = `
         <!-- HERO -->
         <section class="${heroClasses}"${heroBgAttr}>
             <div class="ev-hero-content">
@@ -170,7 +206,7 @@
         <!-- CONTENT -->
         <div class="ev-body">
             ${intro ? `<p class="ev-intro">${formatInlineMarkdown(intro)}</p>` : ''}
-            ${evento.imagenDetalle ? `<img src="${encodeURI(evento.imagenDetalle)}" alt="Detalle visual del evento ${sanitize(evento.titulo)} — MOTO-MAQLAB-UC3M" class="ev-body__detail-img" />` : ''}
+            ${safeDetailImg ? `<img src="${sanitize(safeDetailImg)}" alt="Detalle visual del evento ${sanitize(evento.titulo)} — MOTO-MAQLAB-UC3M" class="ev-body__detail-img" />` : ''}
             ${sectionsHTML}
         </div>
 
@@ -230,6 +266,7 @@ function parseContenido(text) {
 }
 
     function renderError(container) {
+            const safeDetailImg = safeAssetUrl(evento.imagenDetalle);
         container.innerHTML = `
             <div class="sp-error">
                 <span class="sp-error-icon"><i data-lucide="search-x"></i></span>

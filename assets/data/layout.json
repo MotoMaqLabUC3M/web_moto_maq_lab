@@ -88,6 +88,10 @@
                 {
                     "label": "Contacto",
                     "href": "mailto:motomaqlabuc3m@uc3m.es"
+                },
+                {
+                    "label": "Política de Privacidad",
+                    "href": "privacidad.html"
                 }
             ]
         },

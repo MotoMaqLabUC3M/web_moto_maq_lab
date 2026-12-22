@@ -172,11 +172,17 @@ def apply_seo(
 
 
 def inject_route_id(template: str, slug: str) -> str:
-    snippet = f"\n<script>window.__MML_ROUTE_ID__={safe_json_for_script(slug)};</script>\n"
-    marker = "<body>"
-    if marker not in template:
+    esc_slug = html.escape(slug, quote=True)
+    new_template, count = re.subn(
+        r"<body(\s[^>]*)?>",
+        lambda m: f'<body{m.group(1) or ""} data-route-id="{esc_slug}">',
+        template,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+    if count == 0:
         raise ValueError("Plantilla sin <body>")
-    return template.replace(marker, marker + snippet, 1)
+    return new_template
 
 
 def remove_stale_generated() -> None:

@@ -15,6 +15,28 @@
             .replace(/'/g, '&#039;');
     }
 
+    function isSafeSlug(id) {
+        return typeof id === 'string' && /^[A-Za-z0-9._-]+$/.test(id);
+    }
+
+    function safeAssetUrl(raw) {
+        if (!raw || typeof raw !== 'string') return '';
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.includes('..') || /[\x00-\x1f"'<>\\]/.test(trimmed)) return '';
+        if (/^assets\/[A-Za-z0-9._/\- %()]+$/.test(trimmed)) {
+            return encodeURI(trimmed);
+        }
+        try {
+            var parsed = new URL(trimmed);
+            if (parsed.protocol === 'https:') {
+                return parsed.href;
+            }
+        } catch (e) {
+            return '';
+        }
+        return '';
+    }
+
 
     const path = window.location.pathname;
     const currentFile = path.substring(path.lastIndexOf('/') + 1) || 'index.html';
@@ -104,7 +126,9 @@
 
         eventos.forEach(evento => {
             const link = document.createElement('a');
-            link.href = `evento-${evento.id}.html`;
+            link.href = isSafeSlug(evento.id)
+                ? `evento-${encodeURIComponent(evento.id)}.html`
+                : (isEnglish ? 'events.html' : 'eventos.html');
             link.className = 'evento-card-link';
 
             const card = document.createElement('div');
@@ -123,9 +147,10 @@
                 fechaStr = `${fecha.toLocaleDateString(locale, { day: 'numeric' })} - ${fechaFin.toLocaleDateString(locale, opcionesFin)}`;
             }
 
-            // Imagen (si existe) — sin onerror inline para cumplir CSP
-            const imgHTML = evento.imagen
-                ? `<div class="evento-img-wrapper"><img src="${sanitize(evento.imagen)}" alt="Event image: ${sanitize(evento.titulo)} — MOTO-MAQLAB-UC3M" loading="lazy" /></div>`
+            // Imagen (si existe) — ruta validada y sin onerror inline para cumplir CSP
+            const safeImg = safeAssetUrl(evento.imagen);
+            const imgHTML = safeImg
+                ? `<div class="evento-img-wrapper"><img src="${sanitize(safeImg)}" alt="Event image: ${sanitize(evento.titulo)} — MOTO-MAQLAB-UC3M" loading="lazy" /></div>`
                 : '';
             
             const verMasText = isEnglish ? 'View event' : 'Ver evento';
