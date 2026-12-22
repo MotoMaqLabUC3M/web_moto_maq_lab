@@ -7,7 +7,7 @@
 (function () {
     'use strict';
 
-    const ALLOWED_TIERS = new Set(['bronce', 'plata', 'oro', 'platino', 'especie', 'otro']);
+    const ALLOWED_TIERS = new Set(['bronce', 'plata', 'oro', 'platino', 'otro']);
     const TIER_ALIASES = {
         bronze: 'bronce',
         silver: 'plata',
@@ -39,6 +39,9 @@
             rangoRequired: 'Selecciona un rango o modalidad de colaboración.',
             rangoInvalid: 'La opción seleccionada no es válida.',
             mensajeMax: 'El mensaje no puede superar los 2.000 caracteres.',
+            captchaRequired: 'Por favor, marca la casilla «No soy un robot» antes de enviar.',
+            captchaExpired: 'La verificación ha caducado. Vuelve a marcar la casilla «No soy un robot».',
+            captchaUnavailable: 'No se pudo cargar la verificación anti-spam. Recarga la página o revisa tu bloqueador de anuncios.',
             sending: 'Enviando…',
             send: 'Enviar mensaje',
             cooldown: 'Espera unos segundos antes de volver a enviar el formulario.',
@@ -56,6 +59,9 @@
             rangoRequired: 'Please select a sponsorship tier or collaboration option.',
             rangoInvalid: 'The selected option is not valid.',
             mensajeMax: 'Message must be 2,000 characters or fewer.',
+            captchaRequired: 'Please check the "I\'m not a robot" box before sending.',
+            captchaExpired: 'Verification expired. Please check the "I\'m not a robot" box again.',
+            captchaUnavailable: 'Could not load anti-spam verification. Please reload the page or check your ad blocker.',
             sending: 'Sending…',
             send: 'Send Message',
             cooldown: 'Please wait a few seconds before submitting again.',
@@ -265,6 +271,31 @@
         banner.setAttribute('hidden', '');
     }
 
+    function setCaptchaError(message) {
+        const errEl = document.getElementById('err-captcha');
+        if (errEl) {
+            errEl.textContent = message;
+            errEl.classList.add('is-visible');
+        }
+    }
+
+    function clearCaptchaError() {
+        const errEl = document.getElementById('err-captcha');
+        if (errEl) {
+            errEl.textContent = '';
+            errEl.classList.remove('is-visible');
+        }
+    }
+
+    // Callbacks globales invocados por el widget Google reCAPTCHA v2
+    window.onSponsorCaptchaSuccess = function () {
+        clearCaptchaError();
+    };
+
+    window.onSponsorCaptchaExpired = function () {
+        setCaptchaError(t('captchaExpired'));
+    };
+
     /**
      * Valida y envía el formulario de contacto vía Fetch API a Formspree
      * sin innerHTML ni window.alert().
@@ -321,6 +352,26 @@
                 return;
             }
 
+            // Validar Google reCAPTCHA v2 si el widget está presente
+            const captchaContainer = form.querySelector('.g-recaptcha');
+            let captchaToken = '';
+            if (captchaContainer) {
+                if (typeof window.grecaptcha === 'undefined' || typeof window.grecaptcha.getResponse !== 'function') {
+                    setCaptchaError(t('captchaUnavailable'));
+                    return;
+                }
+                captchaToken = String(window.grecaptcha.getResponse() || '').trim();
+                if (!captchaToken) {
+                    setCaptchaError(t('captchaRequired'));
+                    captchaContainer.scrollIntoView({
+                        behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+                        block: 'center'
+                    });
+                    return;
+                }
+                clearCaptchaError();
+            }
+
             // Evitar envíos repetidos rápidos
             const now = Date.now();
             if (now - lastSubmitAt < SUBMIT_COOLDOWN_MS) {
@@ -349,6 +400,9 @@
                 payload.append('_subject', stripHeaderBreaks(subjectInput.value));
             }
             payload.append('_gotcha', '');
+            if (captchaToken) {
+                payload.append('g-recaptcha-response', captchaToken);
+            }
 
             if (submitText) submitText.textContent = t('sending');
             submitBtn.disabled = true;
@@ -376,6 +430,9 @@
                 }
             } catch (error) {
                 console.error('Error submitting sponsorship form:', error);
+                if (typeof window.grecaptcha !== 'undefined' && typeof window.grecaptcha.reset === 'function') {
+                    window.grecaptcha.reset();
+                }
                 showFormError(formErrorBanner, formErrorText, t('networkError'));
                 if (submitText) submitText.textContent = t('send');
                 submitBtn.disabled = false;

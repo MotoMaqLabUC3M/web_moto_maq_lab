@@ -773,6 +773,14 @@ body.fs-page {
     margin-top: 2px;
 }
 
+.fs-page .fs-form__captcha {
+    margin-bottom: 1.5rem;
+}
+
+.fs-page .fs-form__captcha .g-recaptcha {
+    min-height: 78px;
+}
+
 .fs-page .fs-form__submit {
     width: 100%;
     min-height: 48px;
@@ -934,6 +942,13 @@ body.fs-page {
     .fs-page .fs-form__row {
         grid-template-columns: 1fr;
         gap: 0;
+    }
+}
+
+@media (max-width: 380px) {
+    .fs-page .fs-form__captcha .g-recaptcha {
+        transform: scale(0.88);
+        transform-origin: 0 0;
     }
 }
 
